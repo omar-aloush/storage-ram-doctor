@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+<title>Storage &amp; RAM Doctor</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --bg-grad: radial-gradient(1200px 420px at 10% -10%, rgba(79, 70, 229, 0.08), transparent 60%),
+               radial-gradient(900px 360px at 95% 0%, rgba(13, 148, 136, 0.07), transparent 55%);
+    --surface: #ffffff;
+    --surface-2: #f8f9fc;
+    --surface-hover: #f1f4fa;
+    --border: #e5e8f0;
+    --border-strong: #cdd3e1;
+    --text: #0f172a;
+    --text-2: #334155;
+    --muted: #64748b;
+
+    --accent: #4f46e5;
+    --accent-2: #0d9488;
+    --accent-soft: #eef2ff;
+    --accent-hover: #4338ca;
+
+    --safe: #0d9488;
+    --safe-soft: #ecfdf9;
+    --safe-border: #99e5da;
+    --review: #b45309;
+    --review-soft: #fef8ec;
+    --review-border: #f5d89e;
+    --careful: #c2410c;
+    --careful-soft: #fff4ee;
+    --careful-border: #f7c7ad;
+    --crit: #be123c;
+    --crit-soft: #fff1f3;
+    --crit-border: #f8b4c0;
+    --locked: #475569;
+    --locked-soft: #f1f5f9;
+
+    --seg-dev: #5b5bd6;
+    --seg-sim: #8b5cf6;
+    --seg-vm: #e67e22;
+    --seg-browser: #0891b2;
+    --seg-ai: #db2777;
+    --seg-other: #64748b;
+    --seg-free: #e6eaf2;
+    --seg-cache: #0d9488;
+    --seg-wired: #7c3aed;
+    --seg-comp: #d97706;
+
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+    --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.16);
+    --radius: 18px;
+    --radius-sm: 11px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "IBM Plex Sans Arabic", "Noto Sans Arabic", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #080d18;
+    --bg-grad: radial-gradient(1100px 440px at 8% -12%, rgba(99, 102, 241, 0.16), transparent 60%),
+               radial-gradient(900px 380px at 96% -4%, rgba(20, 184, 166, 0.12), transparent 55%);
+    --surface: #111827;
+    --surface-2: #161f33;
+    --surface-hover: #1d2840;
+    --border: #232f46;
+    --border-strong: #32425f;
+    --text: #f3f6fc;
+    --text-2: #cbd5e1;
+    --muted: #93a4be;
+
+    --accent: #818cf8;
+    --accent-2: #2dd4bf;
+    --accent-soft: rgba(129, 140, 248, 0.16);
+    --accent-hover: #6366f1;
+
+    --safe: #2dd4bf;
+    --safe-soft: rgba(20, 184, 166, 0.14);
+    --safe-border: rgba(45, 212, 191, 0.36);
+    --review: #fbbf24;
+    --review-soft: rgba(245, 158, 11, 0.14);
+    --review-border: rgba(251, 191, 36, 0.34);
+    --careful: #fb923c;
+    --careful-soft: rgba(249, 115, 22, 0.14);
+    --careful-border: rgba(251, 146, 60, 0.36);
+    --crit: #fb7185;
+    --crit-soft: rgba(244, 63, 94, 0.15);
+    --crit-border: rgba(251, 113, 133, 0.36);
+    --locked: #94a3b8;
+    --locked-soft: rgba(148, 163, 184, 0.14);
+
+    --seg-dev: #818cf8;
+    --seg-sim: #a78bfa;
+    --seg-vm: #fb923c;
+    --seg-browser: #22d3ee;
+    --seg-ai: #f472b6;
+    --seg-other: #94a3b8;
+    --seg-free: #1f2b42;
+    --seg-cache: #2dd4bf;
+    --seg-wired: #a78bfa;
+    --seg-comp: #fbbf24;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow: 0 8px 26px rgba(0, 0, 0, 0.32);
+    --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.56);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    background-image: var(--bg-grad);
+    background-attachment: fixed;
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: 112px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container { max-width: 1060px; margin: 0 auto; padding: 24px 20px; }
+
+  /* Header */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .brand-logo { width: 44px; height: 44px; flex-shrink: 0; filter: drop-shadow(0 6px 14px rgba(79, 70, 229, 0.25)); }
+  .brand h1 { margin: 0; font-size: 1.28rem; font-weight: 800; letter-spacing: -0.025em; }
+  .brand-sub { font-size: 0.82rem; color: var(--muted); }
+  .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chip, .ctrl {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 12px; font-size: 0.78rem;
+    color: var(--text-2); font-weight: 600; box-shadow: var(--shadow-sm);
+  }
+  .ctrl { cursor: pointer; font-family: inherit; }
+  .ctrl:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+  select.ctrl { padding-inline-end: 10px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 5px; padding: 5px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 15px; margin-bottom: 22px; overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+  }
+  .tab {
+    border: none; background: transparent; color: var(--muted);
+    padding: 9px 16px; border-radius: 11px; font-size: 0.88rem; font-weight: 650;
+    cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px;
+    transition: background 0.16s, color 0.16s; font-family: inherit;
+  }
+  .tab:hover { color: var(--text); background: var(--surface-2); }
+  .tab.active {
+    background: linear-gradient(135deg, var(--accent), #2563eb);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+  }
+  [data-theme="dark"] .tab.active {
+    background: linear-gradient(135deg, #6366f1, #0d9488);
+  }
+  .tab .cnt {
+    font-size: 0.72rem; padding: 1px 7px; border-radius: 999px;
+    background: rgba(128, 128, 128, 0.16); font-variant-numeric: tabular-nums;
+  }
+  .tab.active .cnt { background: rgba(255, 255, 255, 0.24); color: #fff; }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade 0.18s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Hero cards */
+  .hero-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 16px; margin-bottom: 20px;
+  }
+  .hero-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+    position: relative; overflow: hidden;
+  }
+  .hero-card.safe-highlight {
+    border-color: var(--safe-border);
+    background: linear-gradient(145deg, var(--safe-soft) 0%, var(--surface) 64%);
+  }
+  .hero-card.review-highlight {
+    border-color: var(--review-border);
+    background: linear-gradient(145deg, var(--review-soft) 0%, var(--surface) 68%);
+  }
+  .hero-card.ram-highlight {
+    border-color: var(--border);
+    background: linear-gradient(145deg, var(--accent-soft) 0%, var(--surface) 68%);
+  }
+  .hero-label {
+    font-size: 0.8rem; font-weight: 650; color: var(--muted);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .hero-value {
+    font-size: 2.05rem; font-weight: 850; letter-spacing: -0.035em;
+    line-height: 1.12; font-variant-numeric: tabular-nums;
+    unicode-bidi: isolate;
+  }
+  .ltr-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .hero-desc { font-size: 0.86rem; color: var(--text-2); }
+  .hero-actions { margin-top: auto; padding-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    white-space: nowrap;
+  }
+  .b-safe { background: var(--safe-soft); color: var(--safe); }
+  .b-review { background: var(--review-soft); color: var(--review); }
+  .b-careful { background: var(--careful-soft); color: var(--careful); }
+  .b-crit { background: var(--crit-soft); color: var(--crit); }
+  .b-locked { background: var(--locked-soft); color: var(--locked); }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+    padding: 8px 14px; border-radius: 10px; font-size: 0.83rem; font-weight: 650;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: background 0.14s, border-color 0.14s, transform 0.08s; font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { background: var(--surface-hover); }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #2563eb);
+    color: #fff; border-color: transparent;
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(0.95); background: linear-gradient(135deg, var(--accent), #2563eb); }
+  [data-theme="dark"] .btn-primary { background: linear-gradient(135deg, #6366f1, #0d9488); }
+  .btn-safe { background: var(--safe); color: #fff; border-color: transparent; }
+  [data-theme="dark"] .btn-safe { color: #052e2b; }
+  .btn-safe:hover:not(:disabled) { filter: brightness(0.94); background: var(--safe); }
+  .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 9px; }
+
+  /* Cards */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .card h2 { margin: 0; font-size: 1.06rem; font-weight: 750; letter-spacing: -0.015em; }
+  .card-sub { margin: 3px 0 0; font-size: 0.84rem; color: var(--muted); }
+
+  /* Bars & legends */
+  .big-bar {
+    height: 18px; border-radius: 999px; background: var(--seg-free);
+    overflow: hidden; display: flex; margin: 12px 0; gap: 1.5px;
+  }
+  .big-bar > span { height: 100%; display: block; transition: width 0.35s ease; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 0.82rem; color: var(--text-2); }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+
+  /* Category tiles */
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-top: 14px; }
+  .cat-tile {
+    border: 1px solid var(--border); background: var(--surface-2); border-radius: 13px;
+    padding: 13px 14px; display: flex; flex-direction: column; gap: 3px;
+  }
+  .cat-tile .ct-top { display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: var(--muted); font-weight: 600; gap: 6px; }
+  .cat-tile .ct-val { font-size: 1.15rem; font-weight: 780; font-variant-numeric: tabular-nums; }
+
+  /* Notice pill */
+  .notice-pill {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+    padding: 11px 16px; margin-bottom: 18px; font-size: 0.84rem; color: var(--text-2);
+  }
+  .notice-pill summary {
+    cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .notice-pill summary::-webkit-details-marker { display: none; }
+  .notice-pill .link { color: var(--accent); font-weight: 650; white-space: nowrap; }
+  .notice-pill ul { margin: 10px 0 2px; padding-inline-start: 20px; color: var(--muted); font-size: 0.81rem; }
+
+  /* Storage Groups */
+  .group {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 18px; overflow: hidden; box-shadow: var(--shadow);
+  }
+  .group-head {
+    padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .group-head h3 { margin: 0; font-size: 0.98rem; font-weight: 750; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .group-head p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+  .group-total { font-weight: 850; font-size: 0.98rem; font-variant-numeric: tabular-nums; }
+
+  .item { border-bottom: 1px solid var(--border); transition: background 0.12s; }
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: var(--surface-hover); }
+  .item.selected { background: var(--accent-soft); }
+  .item-main {
+    display: grid; grid-template-columns: 24px 36px 1fr auto auto;
+    align-items: center; gap: 12px; padding: 14px 20px;
+  }
+  .item-check { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+  .item-icon {
+    width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+    font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--accent);
+  }
+  .item-title { font-weight: 650; font-size: 0.93rem; color: var(--text); }
+  .item-sub { font-size: 0.81rem; color: var(--muted); margin-top: 2px; }
+  .item-size { font-weight: 800; font-size: 0.98rem; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+  .detail-toggle {
+    border: none; background: transparent; color: var(--accent); font-size: 0.78rem;
+    font-weight: 650; cursor: pointer; padding: 5px 8px; border-radius: 7px; white-space: nowrap; font-family: inherit;
+  }
+  .detail-toggle:hover { background: var(--accent-soft); }
+
+  .item-details { display: none; padding-block: 0 15px; padding-inline: 92px 20px; font-size: 0.8rem; color: var(--text-2); }
+  .item.open .item-details { display: block; }
+  .detail-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.76rem; background: var(--surface); border: 1px solid var(--border);
+    padding: 6px 9px; border-radius: 8px; word-break: break-all; color: var(--text);
+    direction: ltr; text-align: left;
+  }
+  .detail-kv { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 0.78rem; }
+
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .search {
+    flex: 1; min-width: 220px; max-width: 380px;
+    padding: 9px 14px; border-radius: 11px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--text); font-size: 0.86rem; font-family: inherit;
+  }
+  .search:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+  /* RAM apps */
+  .app-list { display: flex; flex-direction: column; gap: 13px; }
+  .app-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+  .app-name { font-weight: 650; font-size: 0.9rem; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .app-meta { font-size: 0.77rem; color: var(--muted); font-weight: 500; }
+  .app-size { font-weight: 750; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .app-track { grid-column: 1 / -1; height: 9px; background: var(--seg-free); border-radius: 999px; overflow: hidden; }
+  .app-fill { height: 100%; border-radius: 999px; background: var(--seg-dev); }
+  .app-fill.vm { background: var(--seg-vm); }
+  .app-fill.browser { background: var(--seg-browser); }
+  .app-fill.prot { background: var(--seg-wired); }
+
+  .callout {
+    border-radius: 12px; padding: 13px 16px; font-size: 0.88rem;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); margin-bottom: 14px;
+  }
+  .callout.warn { background: var(--review-soft); border-color: var(--review-border); color: var(--text); }
+  .callout.ok { background: var(--safe-soft); border-color: var(--safe-border); color: var(--text); }
+
+  .safe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .safe-card { border: 1px solid var(--border); background: var(--surface-2); border-radius: 13px; padding: 15px; }
+  .safe-card h4 { margin: 0 0 5px; font-size: 0.92rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .safe-card p { margin: 0; font-size: 0.83rem; color: var(--muted); }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+  /* Sticky Dock */
+  .dock {
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 40;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.08);
+    padding: 13px 20px;
+  }
+  .dock-inner { max-width: 1060px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .dock-info { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .dock-title { font-weight: 800; font-size: 0.98rem; font-variant-numeric: tabular-nums; }
+  .dock-sub { font-size: 0.81rem; color: var(--muted); }
+  .dock-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(8, 13, 24, 0.6);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    max-width: 680px; width: 100%; max-height: 82vh; display: flex; flex-direction: column;
+    box-shadow: var(--shadow-lg); overflow: hidden;
+  }
+  .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-head h3 { margin: 0; font-size: 1rem; }
+  .modal-body { padding: 16px 20px; overflow: auto; }
+  .modal pre {
+    margin: 0; padding: 14px; border-radius: 10px; background: var(--surface-2);
+    border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem; white-space: pre-wrap; word-break: break-word; color: var(--text);
+    direction: ltr; text-align: left;
+  }
+  .modal-foot { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+  .toast {
+    position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%) translateY(12px);
+    background: var(--text); color: var(--surface); padding: 9px 16px; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 650; opacity: 0; pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s; z-index: 120; box-shadow: var(--shadow-lg);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .empty { color: var(--muted); font-size: 0.86rem; padding: 16px 20px; }
+
+  @media (max-width: 680px) {
+    .item-main { grid-template-columns: 24px 1fr auto; gap: 8px 10px; padding: 13px 14px; }
+    .item-icon { display: none; }
+    .detail-toggle { grid-column: 2 / -1; justify-self: start; padding-inline-start: 0; }
+    .item-details { padding-inline: 14px; }
+    .hero-value { font-size: 1.65rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div class="brand">
+      <!-- Brand Logo (matches assets/logo.svg — embedded inline for 100% offline CSP safety) -->
+      <svg class="brand-logo" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Storage and RAM Doctor">
+        <defs>
+          <linearGradient id="srdLogoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4f46e5"/>
+            <stop offset="52%" stop-color="#2563eb"/>
+            <stop offset="100%" stop-color="#0d9488"/>
+          </linearGradient>
+          <linearGradient id="srdLogoShine" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#srdLogoBg)"/>
+        <rect x="6" y="6" width="116" height="58" rx="30" fill="url(#srdLogoShine)"/>
+        <path d="M64 26 L93 37 V61 C93 80.5 80.5 94.5 64 101 C47.5 94.5 35 80.5 35 61 V37 Z"
+              fill="rgba(255,255,255,0.14)" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M46 64 H53.5 L59 52 L66.5 75 L72.5 59.5 L75.5 64 H82"
+              fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="50" y="80" width="28" height="6" rx="3" fill="#99f6e4"/>
+      </svg>
+      <div>
+        <h1 id="appTitle">Storage &amp; RAM Doctor</h1>
+        <div class="brand-sub" id="subtitle"></div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="chip" id="osChip">…</span>
+      <select class="ctrl" id="langSelect" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="pt">Português</option>
+        <option value="tr">Türkçe</option>
+        <option value="ru">Русский</option>
+        <option value="zh">中文</option>
+        <option value="ja">日本語</option>
+      </select>
+      <button class="ctrl" id="themeBtn" type="button"></button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="overview" role="tab" id="tabOverview"></button>
+    <button class="tab" data-tab="storage" role="tab"><span id="tabStorageLbl"></span> <span class="cnt" id="tabCntStorage">0</span></button>
+    <button class="tab" data-tab="memory" role="tab" id="tabMemory"></button>
+    <button class="tab" data-tab="safe" role="tab" id="tabSafe"></button>
+  </nav>
+
+  <!-- TAB 1: OVERVIEW -->
+  <section class="panel active" id="panel-overview">
+    <div id="compareSlot"></div>
+    <div class="hero-grid" id="heroGrid"></div>
+    <div id="noticeSlot"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="catCardTitle"></h2>
+          <p class="card-sub" id="catCardSub"></p>
+        </div>
+        <button class="btn btn-sm" type="button" data-goto="storage" id="btnOpenStorage"></button>
+      </div>
+      <div class="big-bar" id="catBar"></div>
+      <div class="cat-grid" id="catGrid"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head">
+          <div>
+            <h2 id="diskHealthTitle"></h2>
+            <p class="card-sub" id="diskHealthSub"></p>
+          </div>
+          <span id="diskStatusBadge"></span>
+        </div>
+        <div class="big-bar" id="diskBar"></div>
+        <div class="legend" id="diskLegend"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head">
+          <div>
+            <h2 id="ramHealthTitle"></h2>
+            <p class="card-sub" id="ramHealthSub"></p>
+          </div>
+          <span id="ramStatusBadge"></span>
+        </div>
+        <div class="big-bar" id="ramBarOv"></div>
+        <div class="legend" id="ramLegendOv"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: STORAGE -->
+  <section class="panel" id="panel-storage">
+    <div class="toolbar">
+      <input class="search" id="searchBox" type="search">
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <button class="btn btn-safe btn-sm" id="btnQuickSafe" type="button"></button>
+        <button class="btn btn-sm" id="btnClearTop" type="button"></button>
+      </div>
+    </div>
+    <div id="storageGroups"></div>
+  </section>
+
+  <!-- TAB 3: MEMORY -->
+  <section class="panel" id="panel-memory">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="memTitle"></h2>
+          <p class="card-sub" id="memSub"></p>
+        </div>
+        <span id="ramBadgeDetail"></span>
+      </div>
+      <div id="ramCallout"></div>
+      <div class="big-bar" id="ramBarDet"></div>
+      <div class="legend" id="ramLegendDet"></div>
+      <div class="cat-grid" id="ramStatsGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="topAppsTitle"></h2>
+          <p class="card-sub" id="topAppsSub"></p>
+        </div>
+      </div>
+      <div class="app-list" id="appList"></div>
+    </div>
+
+    <div class="two-col" id="memExtras"></div>
+  </section>
+
+  <!-- TAB 4: SAFE & NOTES -->
+  <section class="panel" id="panel-safe">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="safeTitle"></h2>
+          <p class="card-sub" id="safeSub"></p>
+        </div>
+      </div>
+      <div class="safe-grid" id="safeGrid"></div>
+    </div>
+
+    <div class="card" id="scanNotesCard" style="display:none">
+      <div class="card-head">
+        <div>
+          <h2 id="notesTitle"></h2>
+          <p class="card-sub" id="notesSub"></p>
+        </div>
+      </div>
+      <div id="scanNotesList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Sticky selection bar -->
+<div class="dock">
+  <div class="dock-inner">
+    <div class="dock-info">
+      <span class="dock-title" id="dockTitle"></span>
+      <span class="dock-sub" id="dockSub"></span>
+    </div>
+    <div class="dock-btns">
+      <button class="btn btn-sm" id="btnDockSafe" type="button"></button>
+      <button class="btn btn-primary btn-sm" id="btnPreviewPlan" type="button" disabled></button>
+    </div>
+  </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button class="btn btn-sm" id="modalClose" type="button"></button>
+    </div>
+    <div class="modal-body">
+      <p class="card-sub" style="margin-top:0; margin-bottom:10px" id="modalOptA"></p>
+      <pre id="modalApproval"></pre>
+      <p class="card-sub" style="margin:14px 0 10px" id="modalOptB"></p>
+      <pre id="modalCommands"></pre>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="btnCopyApproval" type="button"></button>
+      <button class="btn btn-primary" id="btnCopyCommands" type="button"></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SCAN = /*__SCAN_JSON__*/null;
+
+(function () {
+  var I18N = {
+    en: {
+      dir: "ltr", title: "Storage & RAM Doctor",
+      subtitle: "Read-only snapshot · Uptime {up} · Scanned in {sec}s · 100% offline",
+      lightMode: "Light", darkMode: "Dark",
+      tabOverview: "Overview", tabStorage: "Storage Cleanup", tabMemory: "Memory (RAM)", tabSafe: "Protected & Notes",
+      safeHeroLbl: "Safe to clean right now", zeroRisk: "Zero risk",
+      safeHeroDesc: "{n} regenerable cache(s). No personal files, logins, or bookmarks touched.",
+      selectSafeBtn: "Select safe items ({size})",
+      reviewHeroLbl: "Worth reviewing", youDecide: "You decide",
+      reviewHeroDesc: "{n} bigger item(s) plus {careful} of careful items.",
+      reviewListBtn: "Review list →",
+      ramHeroLbl: "Memory (RAM)", seeAppsBtn: "See top apps →",
+      healthy: "Healthy", lowSpace: "Low space", gettingTight: "Getting tight",
+      needsAttn: "Needs attention", slightlyBusy: "Slightly busy",
+      ramAllGood: "All healthy", ramTight: "Memory tight", ramSwap: "{swap} swap used",
+      ramExplainGood: "Comfortable memory headroom. Cached RAM is healthy and speeds up apps.",
+      ramExplainWarn: "Not an emergency, but {swap} spilled to swap on your {total} GB machine. Biggest users: {apps}.",
+      ramExplainCrit: "Memory is running short with active swapping ({swap}). Closing heavy unused apps will speed things up.",
+      ramExplainPool: "Kernel nonpaged pool is unusually high ({pool}), suggesting a possible driver leak.",
+      scanNote: "Scan note:", scanNoteBody: "{n} protected or huge folder(s) were skipped (this is normal).", showDetails: "Show details",
+      catCardTitle: "Where your reclaimable space is hiding",
+      catCardSub: "Grouped by type so you see the big wins immediately (overlapping totals excluded).",
+      openStorageBtn: "Open full cleanup list →",
+      diskHealthTitle: "Disk Health", diskHealthSub: "{label} · {free} free of {total}",
+      used: "Used", purgeable: "Purgeable", free: "Free",
+      ramHealthTitle: "Memory Health", ramHealthSub: "{total} total · {avail} available right now",
+      appsMem: "Apps", sysMem: "System", compMem: "Compressed", cacheMem: "Healthy Cache",
+      searchPh: "Search apps, caches, folders…", selectAllSafe: "Select all safe", clearSel: "Clear",
+      grpSafe: "Safe to clean right now", grpSafeDesc: "Caches & temp files that rebuild automatically. Safe for personal files and logins.",
+      grpReview: "Worth reviewing", grpReviewDesc: "Bigger wins that may trigger a rebuild or deserve a quick check first.",
+      grpCareful: "Careful — big re-downloads or stored data", grpCarefulDesc: "VMs, emulators, AI models, or chat history. Decide individually.",
+      badgeSafe: "Zero risk", badgeReview: "Review", badgeCareful: "Careful", badgeLocked: "Protected",
+      details: "Details", hide: "Hide", reversible: "Reversible", yes: "Yes", no: "No", closeFirst: "Close first",
+      pathLbl: "Path", cmdApprove: "Command (runs only if approved)", cmdInspect: "Inspect command",
+      noMatch: "No items match your search.",
+      memTitle: "What's actually happening with your RAM", memSub: "Plain-English summary — separate from healthy OS caching.",
+      statTotalRam: "Total RAM", statAvail: "Available now", statSwap: "Swap / Pagefile used",
+      statHeadroom: "OS headroom score", statPool: "Kernel pool", statCommit: "Committed / Limit",
+      topAppsTitle: "Top apps using RAM right now", topAppsSub: "Grouped by app so multiple tabs/helpers count as one clean row.",
+      procs: "processes", proc1: "process", sysProt: "System / Protected", noProc: "No process data recorded.",
+      startupTitle: "Startup & Background Apps", startupSub: "Disabling unneeded startup apps gives permanent RAM savings after reboot.",
+      runningNow: "Running now", loadsLogin: "Loads at login", noStartup: "No extra startup items detected.",
+      vmTitle: "VM Caps & Idle Dev Processes", vmSub: "Long-term memory caps and forgotten dev servers.",
+      noVm: "No runaway dev processes or VM config warnings found.",
+      safeTitle: "Things you should leave alone", safeSub: "These look big or scary, but are healthy OS features or protected system files.",
+      notesTitle: "Scan access & timing notes", notesSub: "Normal OS privacy protections or huge folders skipped to keep the scan fast.",
+      dockNone: "0 items selected", dockNoneSub: "Pick safe caches or review items to build a cleanup plan",
+      dockSel: "{n} selected · Save ~{size}", dockSelSub: "Click \"View & Copy Plan\" to review before anything runs",
+      dockSafe: "Select Safe", previewPlan: "View & Copy Plan",
+      modalTitle: "Your Cleanup Plan", close: "Close",
+      modalOptA: "Option A: Copy the approval IDs and paste them back to your AI assistant.",
+      modalOptB: "Option B: Inspect the exact commands first (nothing runs automatically).",
+      copyIds: "Copy Approval IDs", copyCmds: "Copy Commands",
+      copiedIds: "Copied approval IDs!", copiedCmds: "Copied commands!",
+      toastSafe: "Selected {n} safe items ({size})",
+      cats: { package_cache: "Package Caches", dev_build: "Dev Builds", browser_cache: "Browser Caches", electron_cache: "App Caches", simulator_vm: "Simulators & VMs", docker: "Docker & Containers", ai_model: "AI Models", logs_dumps: "Logs & Crash Reports", os_temp: "Temp Files", trash: "Trash / Recycle Bin", chat_media: "Chat Media", large_download: "Large Downloads", stale_project_dep: "Old Project Deps", other: "Other" },
+      oldBadge: "{d}d old",
+      cmpTitle: "Before → After Cleanup Receipt",
+      cmpVerified: "Verified",
+      cmpSub: "Compared against your previous scan ({ts}).",
+      cmpDisk: "Disk space freed", cmpSwap: "Swap change", cmpRamAvail: "Available RAM change",
+      cmpSafeDrop: "Safe caches reduced", cmpResolved: "Cleaned / reduced items"
+    },
+    ar: {
+      dir: "rtl", title: "طبيب التخزين والذاكرة",
+      subtitle: "فحص للقراءة فقط · مدة التشغيل {up} · استغرق {sec} ث · يعمل بدون إنترنت",
+      lightMode: "فاتح", darkMode: "داكن",
+      tabOverview: "نظرة عامة", tabStorage: "تنظيف التخزين", tabMemory: "الذاكرة (RAM)", tabSafe: "المحمية والملاحظات",
+      safeHeroLbl: "آمن للتنظيف الآن", zeroRisk: "بدون مخاطرة",
+      safeHeroDesc: "{n} ملف/مجلد كاش قابل لإعادة الإنشاء. لن تُمس ملفاتك الشخصية أو تسجيلات الدخول.",
+      selectSafeBtn: "تحديد الآمن ({size})",
+      reviewHeroLbl: "يستحق المراجعة", youDecide: "القرار لك",
+      reviewHeroDesc: "{n} عنصر كبير + {careful} من العناصر التي تحتاج حذراً.",
+      reviewListBtn: "مراجعة القائمة ←",
+      ramHeroLbl: "الذاكرة (RAM)", seeAppsBtn: "عرض التطبيقات ←",
+      healthy: "سليم", lowSpace: "المساحة منخفضة", gettingTight: "المساحة تضيق",
+      needsAttn: "يحتاج انتباه", slightlyBusy: "ضغط متوسط",
+      ramAllGood: "وضع ممتاز", ramTight: "ضغط مرتفع", ramSwap: "استخدام {swap} سواب",
+      ramExplainGood: "لديك مساحة مريحة في الذاكرة. الذاكرة المؤقتة (Cache) صحية وتسرّع التطبيقات.",
+      ramExplainWarn: "ليس خطراً، لكن النظام استخدم {swap} من القرص (Swap) على ذاكرة {total} جيجابايت. الأكبر الآن: {apps}.",
+      ramExplainCrit: "الذاكرة مضغوطة فعلياً مع سواب نشط ({swap}). إغلاق التطبيقات الثقيلة غير المستخدمة سيحسّن السرعة فوراً.",
+      ramExplainPool: "ذاكرة النواة (Nonpaged Pool) مرتفعة بشكل غير طبيعي ({pool}) وقد تدل على تسريب من تعريف (Driver).",
+      scanNote: "ملاحظة فحص:", scanNoteBody: "تم تخطي {n} مجلد محمي أو ضخم جداً (أمر طبيعي).", showDetails: "عرض التفاصيل",
+      catCardTitle: "أين تتوزع المساحة القابلة للاسترجاع",
+      catCardSub: "مصنفة حسب النوع لترى أكبر الفرص فوراً (بدون تكرار الحساب).",
+      openStorageBtn: "فتح قائمة التنظيف ←",
+      diskHealthTitle: "صحة القرص", diskHealthSub: "{label} · متاح {free} من أصل {total}",
+      used: "مستخدم", purgeable: "قابل للاسترداد", free: "متاح",
+      ramHealthTitle: "صحة الذاكرة", ramHealthSub: "الإجمالي {total} · المتاح الآن {avail}",
+      appsMem: "التطبيقات", sysMem: "النظام", compMem: "مضغوطة", cacheMem: "كاش صحي",
+      searchPh: "ابحث عن تطبيق أو كاش أو مجلد…", selectAllSafe: "تحديد كل الآمن", clearSel: "مسح التحديد",
+      grpSafe: "آمن للتنظيف الآن", grpSafeDesc: "ملفات كاش ومؤقتة يُعاد إنشاؤها تلقائياً بدون المساس ببياناتك.",
+      grpReview: "يستحق المراجعة", grpReviewDesc: "توفير كبير قد يتطلب إعادة بناء أو نظرة سريعة أولاً.",
+      grpCareful: "احذر — تحميلات ضخمة أو بيانات محفوظة", grpCarefulDesc: "آلات افتراضية أو محاكيات أو نماذج ذكاء اصطناعي أو وسائط دردشة.",
+      badgeSafe: "آمن", badgeReview: "مراجعة", badgeCareful: "حذر", badgeLocked: "محمي",
+      details: "تفاصيل", hide: "إخفاء", reversible: "قابل للاسترجاع", yes: "نعم", no: "لا", closeFirst: "أغلقه أولاً",
+      pathLbl: "المسار", cmdApprove: "الأمر (لن يُنفذ إلا بموافقتك)", cmdInspect: "أمر الفحص",
+      noMatch: "لا توجد عناصر تطابق بحثك.",
+      memTitle: "ماذا يحدث فعلياً في الرام؟", memSub: "ملخص واضح ومباشر — منفصل عن الكاش الصحي للنظام.",
+      statTotalRam: "إجمالي الرام", statAvail: "المتاح الآن", statSwap: "السواب المستخدم",
+      statHeadroom: "مؤشر راحة النظام", statPool: "ذاكرة النواة", statCommit: "الالتزام / الحد",
+      topAppsTitle: "أكثر التطبيقات استهلاكاً للرام الآن", topAppsSub: "مجمعة حسب التطبيق لتظهر التبويبات كسطر واحد واضح.",
+      procs: "عمليات", proc1: "عملية", sysProt: "نظام / محمي", noProc: "لا توجد بيانات عمليات.",
+      startupTitle: "برامج بدء التشغيل والخلفية", startupSub: "تعطيل البرامج غير الضرورية يوفر رام دائماً بعد إعادة التشغيل.",
+      runningNow: "يعمل الآن", loadsLogin: "يعمل عند الدخول", noStartup: "لم يتم رصد برامج بدء تشغيل إضافية.",
+      vmTitle: "حدود الآلات الافتراضية وعمليات التطوير الخاملة", vmSub: "إعدادات توفر ذاكرة بشكل دائم.",
+      noVm: "لا توجد عمليات تطوير خاملة أو مشاكل إعدادات حالياً.",
+      safeTitle: "أشياء لا يجب لمسها", safeSub: "قد تبدو كبيرة أو مقلقة لكنها ميزات نظام طبيعية أو ملفات محمية.",
+      notesTitle: "ملاحظات الصلاحيات والسرعة", notesSub: "حماية خصوصية طبيعية من النظام أو مجلدات ضخمة تم تخطيها.",
+      dockNone: "لم يتم تحديد عناصر", dockNoneSub: "اختر عناصر الكاش الآمنة أو للمراجعة لبناء خطة تنظيف",
+      dockSel: "تم تحديد {n} · توفير ~{size}", dockSelSub: "اضغط «عرض ونسخ الخطة» قبل تنفيذ أي شيء",
+      dockSafe: "تحديد الآمن", previewPlan: "عرض ونسخ الخطة",
+      modalTitle: "خطة التنظيف الخاصة بك", close: "إغلاق",
+      modalOptA: "الخيار أ: انسخ أرقام الموافقة والصقها لمساعدك الذكي.",
+      modalOptB: "الخيار ب: راجع الأوامر أولاً (لا يُنفّذ شيء تلقائياً).",
+      copyIds: "نسخ أرقام الموافقة", copyCmds: "نسخ الأوامر",
+      copiedIds: "تم نسخ أرقام الموافقة!", copiedCmds: "تم نسخ الأوامر!",
+      toastSafe: "تم تحديد {n} عنصر آمن ({size})",
+      cats: { package_cache: "كاش الحزم", dev_build: "مخرجات التطوير", browser_cache: "كاش المتصفحات", electron_cache: "كاش التطبيقات", simulator_vm: "محاكيات وأنظمة", docker: "دوكر وحاويات", ai_model: "نماذج ذكاء اصطناعي", logs_dumps: "سجلات وأعطال", os_temp: "ملفات مؤقتة", trash: "سلة المهملات", chat_media: "وسائط الدردشة", large_download: "تنزيلات كبيرة", stale_project_dep: "اعتماديات قديمة", other: "أخرى" },
+      oldBadge: "منذ {d} يوم",
+      cmpTitle: "نتيجة التنظيف (قبل ← بعد)",
+      cmpVerified: "تم التحقق",
+      cmpSub: "مقارنة مع الفحص السابق ({ts}).",
+      cmpDisk: "المساحة المحررة", cmpSwap: "تغير السواب", cmpRamAvail: "تغير الرام المتاحة",
+      cmpSafeDrop: "الكاش الآمن المنخفض", cmpResolved: "العناصر التي تم تنظيفها أو تقليصها"
+    },
+    es: {
+      dir: "ltr", title: "Doctor de Almacenamiento y RAM",
+      subtitle: "Solo lectura · Activo {up} · Escaneo {sec}s · 100% sin conexión",
+      lightMode: "Claro", darkMode: "Oscuro",
+      tabOverview: "Resumen", tabStorage: "Limpieza", tabMemory: "Memoria (RAM)", tabSafe: "Protegido y Notas",
+      safeHeroLbl: "Seguro para limpiar", zeroRisk: "Sin riesgo",
+      safeHeroDesc: "{n} caché(s) regenerables. Sin tocar archivos personales ni sesiones.",
+      selectSafeBtn: "Seleccionar seguros ({size})",
+      reviewHeroLbl: "Para revisar", youDecide: "Tú decides",
+      reviewHeroDesc: "{n} elementos grandes más {careful} que requieren cuidado.",
+      reviewListBtn: "Ver lista →",
+      ramHeroLbl: "Memoria (RAM)", seeAppsBtn: "Ver apps →",
+      healthy: "Saludable", lowSpace: "Poco espacio", gettingTight: "Espacio justo",
+      needsAttn: "Requiere atención", slightlyBusy: "Uso moderado",
+      ramAllGood: "Todo bien", ramTight: "Memoria justa", ramSwap: "{swap} en swap",
+      ramExplainGood: "Buen margen de memoria. La caché RAM acelera tus apps.",
+      ramExplainWarn: "{swap} pasaron a swap en tu equipo de {total} GB. Principales: {apps}.",
+      ramExplainCrit: "Memoria escasa con swap activo ({swap}). Cerrar apps pesadas mejorará la fluidez.",
+      ramExplainPool: "Pool del kernel alto ({pool}): posible fuga de controlador.",
+      scanNote: "Nota:", scanNoteBody: "Se omitieron {n} carpetas protegidas o muy grandes (normal).", showDetails: "Detalles",
+      catCardTitle: "Dónde está el espacio recuperable", catCardSub: "Agrupado por tipo sin duplicar totales.",
+      openStorageBtn: "Abrir lista completa →",
+      diskHealthTitle: "Salud del disco", diskHealthSub: "{label} · {free} libre de {total}",
+      used: "Usado", purgeable: "Purgable", free: "Libre",
+      ramHealthTitle: "Salud de la memoria", ramHealthSub: "{total} total · {avail} disponible",
+      appsMem: "Apps", sysMem: "Sistema", compMem: "Comprimida", cacheMem: "Caché sana",
+      searchPh: "Buscar apps, cachés, carpetas…", selectAllSafe: "Seleccionar seguros", clearSel: "Limpiar",
+      grpSafe: "Seguro para limpiar ahora", grpSafeDesc: "Cachés y temporales regenerables automáticamente.",
+      grpReview: "Vale la pena revisar", grpReviewDesc: "Grandes ahorros que pueden requerir recompilar o revisar.",
+      grpCareful: "Cuidado — descargas grandes o datos", grpCarefulDesc: "VMs, emuladores, modelos IA o chats.",
+      badgeSafe: "Seguro", badgeReview: "Revisar", badgeCareful: "Cuidado", badgeLocked: "Protegido",
+      details: "Detalles", hide: "Ocultar", reversible: "Reversible", yes: "Sí", no: "No", closeFirst: "Cerrar primero",
+      pathLbl: "Ruta", cmdApprove: "Comando (solo si apruebas)", cmdInspect: "Comando de inspección",
+      noMatch: "Sin resultados.",
+      memTitle: "Qué ocurre con tu RAM", memSub: "Resumen claro separado de la caché saludable.",
+      statTotalRam: "RAM total", statAvail: "Disponible", statSwap: "Swap usado",
+      statHeadroom: "Margen del SO", statPool: "Pool kernel", statCommit: "Confirmada / Límite",
+      topAppsTitle: "Apps con más RAM ahora", topAppsSub: "Agrupadas por aplicación.",
+      procs: "procesos", proc1: "proceso", sysProt: "Sistema / Protegido", noProc: "Sin datos.",
+      startupTitle: "Inicio y segundo plano", startupSub: "Desactivar extras ahorra RAM tras reiniciar.",
+      runningNow: "En ejecución", loadsLogin: "Al iniciar", noStartup: "Sin elementos extra.",
+      vmTitle: "Límites VM y procesos inactivos", vmSub: "Ajustes persistentes de memoria.",
+      noVm: "Sin alertas.",
+      safeTitle: "No tocar", safeSub: "Funciones saludables del sistema o archivos protegidos.",
+      notesTitle: "Notas de acceso", notesSub: "Permisos normales del SO.",
+      dockNone: "0 seleccionados", dockNoneSub: "Elige elementos para armar tu plan",
+      dockSel: "{n} selec. · Ahorra ~{size}", dockSelSub: "Pulsa «Ver y copiar plan» antes de ejecutar",
+      dockSafe: "Seguros", previewPlan: "Ver y copiar plan",
+      modalTitle: "Tu plan de limpieza", close: "Cerrar",
+      modalOptA: "Opción A: Copia los IDs y pégalos a tu asistente IA.",
+      modalOptB: "Opción B: Revisa los comandos (nada se ejecuta solo).",
+      copyIds: "Copiar IDs", copyCmds: "Copiar comandos",
+      copiedIds: "¡IDs copiados!", copiedCmds: "¡Comandos copiados!",
+      toastSafe: "{n} seguros seleccionados ({size})",
+      cats: { package_cache: "Caché paquetes", dev_build: "Compilaciones", browser_cache: "Navegadores", electron_cache: "Caché apps", simulator_vm: "Simuladores/VM", docker: "Docker", ai_model: "Modelos IA", logs_dumps: "Registros", os_temp: "Temporales", trash: "Papelera", chat_media: "Chats", large_download: "Descargas", stale_project_dep: "Deps viejas", other: "Otros" },
+      oldBadge: "{d}d"
+    },
+    fr: {
+      dir: "ltr", title: "Docteur Stockage & RAM",
+      subtitle: "Lecture seule · Actif {up} · Scan {sec}s · 100% hors ligne",
+      lightMode: "Clair", darkMode: "Sombre",
+      tabOverview: "Aperçu", tabStorage: "Nettoyage", tabMemory: "Mémoire (RAM)", tabSafe: "Protégé & Notes",
+      safeHeroLbl: "Sûr à nettoyer", zeroRisk: "Sans risque",
+      safeHeroDesc: "{n} cache(s) régénérable(s). Aucun fichier personnel touché.",
+      selectSafeBtn: "Sélectionner sûr ({size})",
+      reviewHeroLbl: "À vérifier", youDecide: "À vous de voir",
+      reviewHeroDesc: "{n} élément(s) volumineux + {careful} sensibles.",
+      reviewListBtn: "Voir la liste →",
+      ramHeroLbl: "Mémoire (RAM)", seeAppsBtn: "Voir les apps →",
+      healthy: "Sain", lowSpace: "Espace faible", gettingTight: "Serré",
+      needsAttn: "Attention", slightlyBusy: "Un peu chargé",
+      ramAllGood: "Tout va bien", ramTight: "Mémoire tendue", ramSwap: "{swap} en swap",
+      ramExplainGood: "Bonne marge mémoire. Le cache accélère vos apps.",
+      ramExplainWarn: "{swap} placés en swap sur {total} Go. Principaux : {apps}.",
+      ramExplainCrit: "Mémoire insuffisante avec swap actif ({swap}). Fermez les apps lourdes.",
+      ramExplainPool: "Pool noyau élevé ({pool}) — fuite pilote possible.",
+      scanNote: "Note :", scanNoteBody: "{n} dossier(s) protégé(s) ou volumineux ignoré(s).", showDetails: "Détails",
+      catCardTitle: "Où se cache l'espace récupérable", catCardSub: "Regroupé sans double comptage.",
+      openStorageBtn: "Liste complète →",
+      diskHealthTitle: "Santé du disque", diskHealthSub: "{label} · {free} libre sur {total}",
+      used: "Utilisé", purgeable: "Purgeable", free: "Libre",
+      ramHealthTitle: "Santé mémoire", ramHealthSub: "{total} total · {avail} dispo",
+      appsMem: "Apps", sysMem: "Système", compMem: "Compressée", cacheMem: "Cache sain",
+      searchPh: "Rechercher…", selectAllSafe: "Tout sûr", clearSel: "Effacer",
+      grpSafe: "Sûr à nettoyer maintenant", grpSafeDesc: "Caches et fichiers temporaires régénérables.",
+      grpReview: "À vérifier", grpReviewDesc: "Gains importants à confirmer.",
+      grpCareful: "Prudence — gros téléchargements ou données", grpCarefulDesc: "VMs, émulateurs, modèles IA ou médias.",
+      badgeSafe: "Sûr", badgeReview: "Vérifier", badgeCareful: "Prudence", badgeLocked: "Protégé",
+      details: "Détails", hide: "Masquer", reversible: "Réversible", yes: "Oui", no: "Non", closeFirst: "Fermer d'abord",
+      pathLbl: "Chemin", cmdApprove: "Commande (si approuvé)", cmdInspect: "Inspection",
+      noMatch: "Aucun résultat.",
+      memTitle: "Ce qui se passe dans votre RAM", memSub: "Séparé du cache sain du système.",
+      statTotalRam: "RAM totale", statAvail: "Disponible", statSwap: "Swap utilisé",
+      statHeadroom: "Marge OS", statPool: "Pool noyau", statCommit: "Validée / Limite",
+      topAppsTitle: "Apps les plus gourmandes", topAppsSub: "Regroupées par application.",
+      procs: "processus", proc1: "processus", sysProt: "Système / Protégé", noProc: "Aucune donnée.",
+      startupTitle: "Démarrage & arrière-plan", startupSub: "Gain permanent après redémarrage.",
+      runningNow: "En cours", loadsLogin: "À la session", noStartup: "Aucun élément.",
+      vmTitle: "Limites VM & processus inactifs", vmSub: "Réglages durables.",
+      noVm: "Aucune alerte.",
+      safeTitle: "Ne pas toucher", safeSub: "Fonctions saines du système.",
+      notesTitle: "Notes d'accès", notesSub: "Restrictions normales.",
+      dockNone: "0 sélectionné", dockNoneSub: "Choisissez des éléments pour créer un plan",
+      dockSel: "{n} sélect. · ~{size}", dockSelSub: "Cliquez sur « Voir et copier »",
+      dockSafe: "Sûr", previewPlan: "Voir et copier",
+      modalTitle: "Votre plan", close: "Fermer",
+      modalOptA: "Option A : Copiez les IDs pour votre assistant IA.",
+      modalOptB: "Option B : Vérifiez les commandes (rien ne s'exécute seul).",
+      copyIds: "Copier IDs", copyCmds: "Copier commandes",
+      copiedIds: "IDs copiés !", copiedCmds: "Commandes copiées !",
+      toastSafe: "{n} éléments sûrs sélectionnés ({size})",
+      cats: { package_cache: "Caches paquets", dev_build: "Builds dev", browser_cache: "Navigateurs", electron_cache: "Caches apps", simulator_vm: "Simulateurs/VM", docker: "Docker", ai_model: "Modèles IA", logs_dumps: "Journaux", os_temp: "Temporaires", trash: "Corbeille", chat_media: "Médias chat", large_download: "Téléchargements", stale_project_dep: "Anciennes deps", other: "Autres" },
+      oldBadge: "{d}j"
+    },
+    de: {
+      dir: "ltr", title: "Speicher- & RAM-Doktor",
+      subtitle: "Nur-Lese-Bericht · Laufzeit {up} · {sec}s · 100% offline",
+      lightMode: "Hell", darkMode: "Dunkel",
+      tabOverview: "Übersicht", tabStorage: "Speicher", tabMemory: "RAM", tabSafe: "Geschützt & Hinweise",
+      safeHeroLbl: "Sicher bereinigbar", zeroRisk: "Ohne Risiko",
+      safeHeroDesc: "{n} Caches. Keine persönlichen Dateien betroffen.",
+      selectSafeBtn: "Sichere wählen ({size})",
+      reviewHeroLbl: "Prüfenswert", youDecide: "Du entscheidest",
+      reviewHeroDesc: "{n} größere + {careful} sensible Einträge.",
+      reviewListBtn: "Liste öffnen →",
+      ramHeroLbl: "Arbeitsspeicher (RAM)", seeAppsBtn: "Apps ansehen →",
+      healthy: "Gesund", lowSpace: "Wenig Platz", gettingTight: "Knapp",
+      needsAttn: "Prüfen", slightlyBusy: "Leicht ausgelastet",
+      ramAllGood: "Alles gut", ramTight: "Speicher knapp", ramSwap: "{swap} Swap genutzt",
+      ramExplainGood: "Genug Reserve. Cache beschleunigt Apps.",
+      ramExplainWarn: "{swap} im Swap bei {total} GB RAM. Top-Apps: {apps}.",
+      ramExplainCrit: "Knapper RAM mit aktivem Swap ({swap}).",
+      ramExplainPool: "Hoher Kernel-Pool ({pool}) — Treiber-Leak möglich.",
+      scanNote: "Hinweis:", scanNoteBody: "{n} geschützte/große Ordner übersprungen.", showDetails: "Details",
+      catCardTitle: "Wo der freie Platz steckt", catCardSub: "Ohne Doppelzählung gruppiert.",
+      openStorageBtn: "Vollständige Liste →",
+      diskHealthTitle: "Datenträger", diskHealthSub: "{label} · {free} frei von {total}",
+      used: "Belegt", purgeable: "Bereinigbar", free: "Frei",
+      ramHealthTitle: "Speicherzustand", ramHealthSub: "{total} gesamt · {avail} verfügbar",
+      appsMem: "Apps", sysMem: "System", compMem: "Komprimiert", cacheMem: "Gesunder Cache",
+      searchPh: "Suchen…", selectAllSafe: "Alle sicheren", clearSel: "Leeren",
+      grpSafe: "Jetzt sicher bereinigen", grpSafeDesc: "Automatisch neu erstellte Caches.",
+      grpReview: "Bitte prüfen", grpReviewDesc: "Größere Einträge mit kurzem Gegencheck.",
+      grpCareful: "Vorsicht — große Downloads/Daten", grpCarefulDesc: "VMs, Emulatoren, KI-Modelle, Chats.",
+      badgeSafe: "Sicher", badgeReview: "Prüfen", badgeCareful: "Vorsicht", badgeLocked: "Geschützt",
+      details: "Details", hide: "Ausblenden", reversible: "Umkehrbar", yes: "Ja", no: "Nein", closeFirst: "Zuerst schließen",
+      pathLbl: "Pfad", cmdApprove: "Befehl (nur nach Freigabe)", cmdInspect: "Prüfbefehl",
+      noMatch: "Keine Treffer.",
+      memTitle: "Was im RAM passiert", memSub: "Klar getrennt vom gesunden OS-Cache.",
+      statTotalRam: "Gesamt-RAM", statAvail: "Verfügbar", statSwap: "Swap genutzt",
+      statHeadroom: "OS-Reserve", statPool: "Kernel-Pool", statCommit: "Zugesagt / Limit",
+      topAppsTitle: "Top-RAM-Apps", topAppsSub: "Pro App gruppiert.",
+      procs: "Prozesse", proc1: "Prozess", sysProt: "System / Geschützt", noProc: "Keine Daten.",
+      startupTitle: "Autostart & Hintergrund", startupSub: "Dauerhafte Ersparnis nach Neustart.",
+      runningNow: "Läuft", loadsLogin: "Bei Anmeldung", noStartup: "Keine Extras.",
+      vmTitle: "VM-Limits & inaktive Dev-Prozesse", vmSub: "Dauerhafte Einsparungen.",
+      noVm: "Keine Hinweise.",
+      safeTitle: "Nicht anfassen", safeSub: "Gesunde Systemfunktionen.",
+      notesTitle: "Zugriffshinweise", notesSub: "Normale OS-Schutzmaßnahmen.",
+      dockNone: "0 ausgewählt", dockNoneSub: "Einträge wählen, um einen Plan zu erstellen",
+      dockSel: "{n} gewählt · ~{size}", dockSelSub: "Auf „Plan ansehen & kopieren“ klicken",
+      dockSafe: "Sichere", previewPlan: "Plan ansehen & kopieren",
+      modalTitle: "Dein Bereinigungsplan", close: "Schließen",
+      modalOptA: "Option A: IDs kopieren und an deinen KI-Assistenten senden.",
+      modalOptB: "Option B: Befehle prüfen (nichts läuft automatisch).",
+      copyIds: "IDs kopieren", copyCmds: "Befehle kopieren",
+      copiedIds: "IDs kopiert!", copiedCmds: "Befehle kopiert!",
+      toastSafe: "{n} sichere Einträge gewählt ({size})",
+      cats: { package_cache: "Paket-Caches", dev_build: "Dev-Builds", browser_cache: "Browser", electron_cache: "App-Caches", simulator_vm: "Simulatoren/VMs", docker: "Docker", ai_model: "KI-Modelle", logs_dumps: "Logs", os_temp: "Temp", trash: "Papierkorb", chat_media: "Chat-Medien", large_download: "Downloads", stale_project_dep: "Alte Deps", other: "Sonstiges" },
+      oldBadge: "{d}T"
+    },
+    pt: { dir: "ltr", title: "Doutor de Armazenamento e RAM", subtitle: "Somente leitura · Ativo {up} · {sec}s · 100% offline", lightMode: "Claro", darkMode: "Escuro", tabOverview: "Visão Geral", tabStorage: "Limpeza", tabMemory: "Memória (RAM)", tabSafe: "Protegido e Notas", safeHeroLbl: "Seguro para limpar", zeroRisk: "Sem risco", safeHeroDesc: "{n} cache(s) regeneráveis.", selectSafeBtn: "Selecionar seguros ({size})", reviewHeroLbl: "Vale revisar", youDecide: "Você decide", reviewHeroDesc: "{n} item(ns) + {careful} cuidados.", reviewListBtn: "Ver lista →", ramHeroLbl: "Memória (RAM)", seeAppsBtn: "Ver apps →", healthy: "Saudável", lowSpace: "Pouco espaço", gettingTight: "Apertado", needsAttn: "Atenção", slightlyBusy: "Moderado", ramAllGood: "Tudo bem", ramTight: "Memória cheia", ramSwap: "{swap} em swap", ramExplainGood: "Folga confortável de memória.", ramExplainWarn: "{swap} em swap ({total} GB). Maiores: {apps}.", ramExplainCrit: "Pouca RAM com swap ativo ({swap}).", ramExplainPool: "Pool do kernel alto ({pool}).", scanNote: "Nota:", scanNoteBody: "{n} pasta(s) protegida(s) ignorada(s).", showDetails: "Detalhes", catCardTitle: "Onde está o espaço recuperável", catCardSub: "Agrupado sem duplicar.", openStorageBtn: "Abrir lista →", diskHealthTitle: "Saúde do disco", diskHealthSub: "{label} · {free} livre de {total}", used: "Usado", purgeable: "Purgável", free: "Livre", ramHealthTitle: "Saúde da memória", ramHealthSub: "{total} total · {avail} livre", appsMem: "Apps", sysMem: "Sistema", compMem: "Comprimida", cacheMem: "Cache saudável", searchPh: "Buscar…", selectAllSafe: "Selecionar seguros", clearSel: "Limpar", grpSafe: "Seguro agora", grpSafeDesc: "Caches regeneráveis.", grpReview: "Revisar", grpReviewDesc: "Verifique rapidamente.", grpCareful: "Cuidado", grpCarefulDesc: "VMs, modelos IA, chats.", badgeSafe: "Seguro", badgeReview: "Revisar", badgeCareful: "Cuidado", badgeLocked: "Protegido", details: "Detalhes", hide: "Ocultar", reversible: "Reversível", yes: "Sim", no: "Não", closeFirst: "Fechar antes", pathLbl: "Caminho", cmdApprove: "Comando", cmdInspect: "Inspeção", noMatch: "Nada encontrado.", memTitle: "Status da RAM", memSub: "Separado do cache saudável.", statTotalRam: "RAM total", statAvail: "Disponível", statSwap: "Swap", statHeadroom: "Folga", statPool: "Pool kernel", statCommit: "Confirmado", topAppsTitle: "Apps usando mais RAM", topAppsSub: "Agrupados por app.", procs: "processos", proc1: "processo", sysProt: "Sistema", noProc: "Sem dados.", startupTitle: "Inicialização", startupSub: "Economia permanente.", runningNow: "Ativo", loadsLogin: "No login", noStartup: "Nenhum extra.", vmTitle: "Limites VM e devs ociosos", vmSub: "Ajustes duradouros.", noVm: "Sem alertas.", safeTitle: "Não mexer", safeSub: "Recursos saudáveis do SO.", notesTitle: "Notas", notesSub: "Permissões normais.", dockNone: "0 selecionados", dockNoneSub: "Escolha itens para o plano", dockSel: "{n} selec. · ~{size}", dockSelSub: "Clique em Ver e Copiar", dockSafe: "Seguros", previewPlan: "Ver e Copiar", modalTitle: "Seu Plano", close: "Fechar", modalOptA: "Opção A: Copie os IDs para a IA.", modalOptB: "Opção B: Revise os comandos.", copyIds: "Copiar IDs", copyCmds: "Copiar comandos", copiedIds: "IDs copiados!", copiedCmds: "Copiado!", toastSafe: "{n} seguros ({size})", cats: { package_cache: "Pacotes", dev_build: "Builds", browser_cache: "Navegadores", electron_cache: "Apps", simulator_vm: "Simuladores", docker: "Docker", ai_model: "IA", logs_dumps: "Logs", os_temp: "Temp", trash: "Lixeira", chat_media: "Chats", large_download: "Downloads", stale_project_dep: "Deps antigas", other: "Outros" }, oldBadge: "{d}d" },
+    tr: { dir: "ltr", title: "Depolama ve RAM Doktoru", subtitle: "Salt okunur · {up} · {sec} sn · Çevrimdışı", lightMode: "Açık", darkMode: "Koyu", tabOverview: "Özet", tabStorage: "Temizlik", tabMemory: "Bellek (RAM)", tabSafe: "Korumalı", safeHeroLbl: "Güvenle temizlenebilir", zeroRisk: "Risksız", safeHeroDesc: "{n} önbellek. Kişisel dosyalara dokunulmaz.", selectSafeBtn: "Güvenlileri seç ({size})", reviewHeroLbl: "İncelenebilir", youDecide: "Karar sizin", reviewHeroDesc: "{n} büyük öğe + {careful} dikkatli öğe.", reviewListBtn: "Listeyi aç →", ramHeroLbl: "Bellek (RAM)", seeAppsBtn: "Uygulamalar →", healthy: "Sağlıklı", lowSpace: "Az alan", gettingTight: "Daralıyor", needsAttn: "Dikkat", slightlyBusy: "Biraz yoğun", ramAllGood: "Sorun yok", ramTight: "Bellek dolu", ramSwap: "{swap} swap", ramExplainGood: "Yeterli bellek alanı var.", ramExplainWarn: "{total} GB RAM üzerinde {swap} swap kullanılıyor: {apps}.", ramExplainCrit: "Bellek yetersiz, aktif swap ({swap}).", ramExplainPool: "Çekirdek havuzu yüksek ({pool}).", scanNote: "Not:", scanNoteBody: "{n} korumalı/büyük klasör atlandı.", showDetails: "Detay", catCardTitle: "Kazanılabilir alan dağılımı", catCardSub: "Çift sayım yok.", openStorageBtn: "Tüm liste →", diskHealthTitle: "Disk Sağlığı", diskHealthSub: "{label} · {free} boş / {total}", used: "Kullanılan", purgeable: "Temizlenebilir", free: "Boş", ramHealthTitle: "RAM Sağlığı", ramHealthSub: "{total} toplam · {avail} boş", appsMem: "Uygulamalar", sysMem: "Sistem", compMem: "Sıkıştırılmış", cacheMem: "Sağlıklı Önbellek", searchPh: "Ara…", selectAllSafe: "Güvenlileri seç", clearSel: "Temizle", grpSafe: "Şimdi güvenle temizle", grpSafeDesc: "Yeniden oluşturulan önbellekler.", grpReview: "İncelemeye değer", grpReviewDesc: "Hızlı kontrol edin.", grpCareful: "Dikkat", grpCarefulDesc: "VM, yapay zeka modelleri, sohbetler.", badgeSafe: "Güvenli", badgeReview: "İncele", badgeCareful: "Dikkat", badgeLocked: "Korumalı", details: "Detay", hide: "Gizle", reversible: "Geri alınabilir", yes: "Evet", no: "Hayır", closeFirst: "Önce kapat", pathLbl: "Yol", cmdApprove: "Komut", cmdInspect: "İnceleme", noMatch: "Sonuç yok.", memTitle: "RAM'de neler oluyor", memSub: "Sağlıklı önbellekten ayrı.", statTotalRam: "Toplam RAM", statAvail: "Kullanılabilir", statSwap: "Swap", statHeadroom: "Rahatlık", statPool: "Çekirdek havuzu", statCommit: "Commit", topAppsTitle: "En çok RAM kullananlar", topAppsSub: "Uygulama bazında gruplu.", procs: "işlem", proc1: "işlem", sysProt: "Sistem", noProc: "Veri yok.", startupTitle: "Başlangıç uygulamaları", startupSub: "Kalıcı tasarruf.", runningNow: "Çalışıyor", loadsLogin: "Açılışta", noStartup: "Yok.", vmTitle: "VM sınırları", vmSub: "Kalıcı ayarlar.", noVm: "Uyarı yok.", safeTitle: "Dokunmayın", safeSub: "Sağlıklı sistem bileşenleri.", notesTitle: "Notlar", notesSub: "Normal izinler.", dockNone: "0 seçili", dockNoneSub: "Plan için öğe seçin", dockSel: "{n} seçili · ~{size}", dockSelSub: "Planı gör ve kopyala", dockSafe: "Güvenli", previewPlan: "Planı gör", modalTitle: "Temizlik Planı", close: "Kapat", modalOptA: "A: ID'leri yapay zekaya yapıştır.", modalOptB: "B: Komutları incele.", copyIds: "ID kopyala", copyCmds: "Komut kopyala", copiedIds: "Kopyalandı!", copiedCmds: "Kopyalandı!", toastSafe: "{n} güvenli seçildi ({size})", cats: { package_cache: "Paketler", dev_build: "Derlemeler", browser_cache: "Tarayıcı", electron_cache: "Uygulama", simulator_vm: "Simülatör/VM", docker: "Docker", ai_model: "YZ Modelleri", logs_dumps: "Günlükler", os_temp: "Geçici", trash: "Çöp", chat_media: "Sohbet", large_download: "İndirilenler", stale_project_dep: "Eski paketler", other: "Diğer" }, oldBadge: "{d}g" },
+    ru: { dir: "ltr", title: "Доктор Диска и ОЗУ", subtitle: "Только чтение · {up} · {sec}с · Офлайн", lightMode: "Светлая", darkMode: "Тёмная", tabOverview: "Обзор", tabStorage: "Очистка", tabMemory: "Память (RAM)", tabSafe: "Защищённое", safeHeroLbl: "Безопасно очистить", zeroRisk: "Без риска", safeHeroDesc: "{n} кэш(ей). Личные файлы не затронуты.", selectSafeBtn: "Выбрать безопасные ({size})", reviewHeroLbl: "Стоит проверить", youDecide: "Решаете вы", reviewHeroDesc: "{n} крупных + {careful} осторожных.", reviewListBtn: "Открыть →", ramHeroLbl: "Память (RAM)", seeAppsBtn: "Приложения →", healthy: "Норма", lowSpace: "Мало места", gettingTight: "Тесно", needsAttn: "Внимание", slightlyBusy: "Загружено", ramAllGood: "Всё хорошо", ramTight: "Мало памяти", ramSwap: "{swap} swap", ramExplainGood: "Свободный запас памяти.", ramExplainWarn: "{swap} в swap при {total} ГБ: {apps}.", ramExplainCrit: "Нехватка памяти и активный swap ({swap}).", ramExplainPool: "Высокий пул ядра ({pool}).", scanNote: "Заметка:", scanNoteBody: "Пропущено {n} защищённых/больших папок.", showDetails: "Детали", catCardTitle: "Где скрыто место", catCardSub: "Без двойного учёта.", openStorageBtn: "Весь список →", diskHealthTitle: "Диск", diskHealthSub: "{label} · свободно {free} из {total}", used: "Занято", purgeable: "Очищаемо", free: "Свободно", ramHealthTitle: "Память", ramHealthSub: "{total} всего · {avail} доступно", appsMem: "Приложения", sysMem: "Система", compMem: "Сжато", cacheMem: "Кэш (норма)", searchPh: "Поиск…", selectAllSafe: "Все безопасные", clearSel: "Сброс", grpSafe: "Безопасно сейчас", grpSafeDesc: "Пересоздаваемые кэши.", grpReview: "Проверить", grpReviewDesc: "Крупная экономия.", grpCareful: "Осторожно", grpCarefulDesc: "ВМ, ИИ-модели, чаты.", badgeSafe: "Безопасно", badgeReview: "Проверить", badgeCareful: "Осторожно", badgeLocked: "Защищено", details: "Детали", hide: "Скрыть", reversible: "Обратимо", yes: "Да", no: "Нет", closeFirst: "Закрыть", pathLbl: "Путь", cmdApprove: "Команда", cmdInspect: "Проверка", noMatch: "Пусто.", memTitle: "Что с ОЗУ", memSub: "Отдельно от здорового кэша.", statTotalRam: "Всего ОЗУ", statAvail: "Доступно", statSwap: "Swap", statHeadroom: "Запас", statPool: "Пул ядра", statCommit: "Выделено", topAppsTitle: "Топ приложений", topAppsSub: "Сгруппировано.", procs: "проц.", proc1: "проц.", sysProt: "Система", noProc: "Нет данных.", startupTitle: "Автозапуск", startupSub: "Постоянная экономия.", runningNow: "Работает", loadsLogin: "При входе", noStartup: "Нет.", vmTitle: "Лимиты ВМ", vmSub: "Настройки.", noVm: "Норма.", safeTitle: "Не трогать", safeSub: "Системные функции.", notesTitle: "Заметки", notesSub: "Права доступа.", dockNone: "0 выбрано", dockNoneSub: "Выберите пункты", dockSel: "Выбрано {n} · ~{size}", dockSelSub: "Нажмите «План»", dockSafe: "Безопасные", previewPlan: "План и копирование", modalTitle: "План очистки", close: "Закрыть", modalOptA: "A: Скопируйте ID для ИИ.", modalOptB: "B: Проверьте команды.", copyIds: "Копировать ID", copyCmds: "Копировать команды", copiedIds: "Скопировано!", copiedCmds: "Скопировано!", toastSafe: "Выбрано {n} ({size})", cats: { package_cache: "Пакеты", dev_build: "Сборки", browser_cache: "Браузеры", electron_cache: "Приложения", simulator_vm: "Эмуляторы", docker: "Docker", ai_model: "ИИ-модели", logs_dumps: "Логи", os_temp: "Временные", trash: "Корзина", chat_media: "Чаты", large_download: "Загрузки", stale_project_dep: "Старые deps", other: "Другое" }, oldBadge: "{d}д" },
+    zh: { dir: "ltr", title: "存储与内存医生", subtitle: "只读报告 · 运行 {up} · 耗时 {sec}s · 100% 离线", lightMode: "浅色", darkMode: "深色", tabOverview: "总览", tabStorage: "存储清理", tabMemory: "内存 (RAM)", tabSafe: "受保护与说明", safeHeroLbl: "可安全清理", zeroRisk: "零风险", safeHeroDesc: "{n} 个可重建缓存，不触碰个人文件或登录。", selectSafeBtn: "选择安全项 ({size})", reviewHeroLbl: "建议确认", youDecide: "由你决定", reviewHeroDesc: "{n} 个较大项，另含 {careful} 个谨慎项。", reviewListBtn: "查看列表 →", ramHeroLbl: "内存 (RAM)", seeAppsBtn: "查看应用 →", healthy: "健康", lowSpace: "空间不足", gettingTight: "偏紧", needsAttn: "需关注", slightlyBusy: "略繁忙", ramAllGood: "状态良好", ramTight: "内存吃紧", ramSwap: "交换 {swap}", ramExplainGood: "内存余量充足，缓存属正常加速。", ramExplainWarn: "{total} GB 内存中已使用 {swap} 交换分区，主要：{apps}。", ramExplainCrit: "内存紧张且频繁交换 ({swap})。", ramExplainPool: "内核池偏高 ({pool})，可能存在驱动泄漏。", scanNote: "提示：", scanNoteBody: "跳过 {n} 个受保护或超大文件夹。", showDetails: "详情", catCardTitle: "可释放空间分布", catCardSub: "按类型分组，避免重复计算。", openStorageBtn: "打开完整列表 →", diskHealthTitle: "磁盘健康", diskHealthSub: "{label} · 可用 {free} / {total}", used: "已用", purgeable: "可清除", free: "可用", ramHealthTitle: "内存健康", ramHealthSub: "共 {total} · 当前可用 {avail}", appsMem: "应用", sysMem: "系统", compMem: "压缩", cacheMem: "健康缓存", searchPh: "搜索应用、缓存、路径…", selectAllSafe: "全选安全项", clearSel: "清空", grpSafe: "立即可安全清理", grpSafeDesc: "会自动重建的缓存和临时文件。", grpReview: "建议确认", grpReviewDesc: "可能触发重新编译。", grpCareful: "谨慎 — 大体积下载或数据", grpCarefulDesc: "虚拟机、模拟器、AI 模型、聊天记录。", badgeSafe: "安全", badgeReview: "确认", badgeCareful: "谨慎", badgeLocked: "受保护", details: "详情", hide: "收起", reversible: "可逆", yes: "是", no: "否", closeFirst: "先关闭", pathLbl: "路径", cmdApprove: "命令（批准后执行）", cmdInspect: "检查命令", noMatch: "无匹配项。", memTitle: "内存真实状态", memSub: "区分健康缓存与真实压力。", statTotalRam: "总内存", statAvail: "当前可用", statSwap: "交换已用", statHeadroom: "系统余量", statPool: "内核池", statCommit: "提交/上限", topAppsTitle: "占用内存最多的应用", topAppsSub: "按应用合并统计。", procs: "进程", proc1: "进程", sysProt: "系统/受保护", noProc: "无数据。", startupTitle: "启动项与后台", startupSub: "关闭无用项重启后长期省内存。", runningNow: "运行中", loadsLogin: "开机启动", noStartup: "无。", vmTitle: "虚拟机限制与空闲开发进程", vmSub: "长期优化项。", noVm: "无异常。", safeTitle: "请勿删除", safeSub: "正常系统功能或受保护文件。", notesTitle: "访问与耗时说明", notesSub: "正常系统权限。", dockNone: "未选择", dockNoneSub: "勾选项目生成清理计划", dockSel: "已选 {n} 项 · 约 {size}", dockSelSub: "点击查看并复制计划", dockSafe: "安全项", previewPlan: "查看并复制", modalTitle: "清理计划", close: "关闭", modalOptA: "方式 A：复制 ID 发送给 AI。", modalOptB: "方式 B：先检查命令（不会自动运行）。", copyIds: "复制 ID", copyCmds: "复制命令", copiedIds: "已复制！", copiedCmds: "已复制！", toastSafe: "已选 {n} 个安全项 ({size})", cats: { package_cache: "包缓存", dev_build: "构建缓存", browser_cache: "浏览器", electron_cache: "应用缓存", simulator_vm: "模拟器/VM", docker: "Docker", ai_model: "AI 模型", logs_dumps: "日志", os_temp: "临时文件", trash: "废纸篓", chat_media: "聊天媒体", large_download: "大文件下载", stale_project_dep: "旧依赖", other: "其他" }, oldBadge: "{d}天前" },
+    ja: { dir: "ltr", title: "ストレージ＆RAMドクター", subtitle: "読み取り専用 · 稼働 {up} · {sec}秒 · オフライン", lightMode: "ライト", darkMode: "ダーク", tabOverview: "概要", tabStorage: "ストレージ", tabMemory: "メモリ (RAM)", tabSafe: "保護と注記", safeHeroLbl: "安全に削除可能", zeroRisk: "リスクなし", safeHeroDesc: "{n} 個のキャッシュ。個人ファイルは無事です。", selectSafeBtn: "安全項目を選択 ({size})", reviewHeroLbl: "確認推奨", youDecide: "選択制", reviewHeroDesc: "{n} 個の大きい項目 + {careful} 個の注意項目。", reviewListBtn: "一覧へ →", ramHeroLbl: "メモリ (RAM)", seeAppsBtn: "アプリを見る →", healthy: "良好", lowSpace: "空き不足", gettingTight: "やや逼迫", needsAttn: "要注意", slightlyBusy: "やや高め", ramAllGood: "良好", ramTight: "不足気味", ramSwap: "スワップ {swap}", ramExplainGood: "十分な余裕があります。", ramExplainWarn: "{total} GB 中 {swap} のスワップを使用。上位: {apps}。", ramExplainCrit: "メモリ不足・スワップ発生 ({swap})。", ramExplainPool: "カーネルプールが高め ({pool})。", scanNote: "注記:", scanNoteBody: "{n} 個の保護/巨大フォルダをスキップ。", showDetails: "詳細", catCardTitle: "解放できる容量の内訳", catCardSub: "重複カウントなし。", openStorageBtn: "一覧を開く →", diskHealthTitle: "ディスク", diskHealthSub: "{label} · 空き {free} / {total}", used: "使用中", purgeable: "パージ可", free: "空き", ramHealthTitle: "メモリ", ramHealthSub: "合計 {total} · 利用可 {avail}", appsMem: "アプリ", sysMem: "システム", compMem: "圧縮", cacheMem: "正常キャッシュ", searchPh: "検索…", selectAllSafe: "安全項目の全選択", clearSel: "クリア", grpSafe: "今すぐ安全に削除", grpSafeDesc: "自動再生成されるキャッシュ。", grpReview: "確認推奨", grpReviewDesc: "再ビルドが必要な場合あり。", grpCareful: "注意 — 大容量データ", grpCarefulDesc: "VM・エミュレータ・AIモデル。", badgeSafe: "安全", badgeReview: "確認", badgeCareful: "注意", badgeLocked: "保護", details: "詳細", hide: "閉じる", reversible: "可逆", yes: "はい", no: "いいえ", closeFirst: "先に終了", pathLbl: "パス", cmdApprove: "コマンド", cmdInspect: "確認コマンド", noMatch: "なし。", memTitle: "RAMの状態", memSub: "正常キャッシュと区別。", statTotalRam: "合計RAM", statAvail: "利用可", statSwap: "スワップ", statHeadroom: "余裕", statPool: "プール", statCommit: "コミット", topAppsTitle: "RAM使用アプリ", topAppsSub: "アプリ別集計。", procs: "プロセス", proc1: "プロセス", sysProt: "システム", noProc: "なし。", startupTitle: "起動項目", startupSub: "再起動後も効果継続。", runningNow: "実行中", loadsLogin: "起動時", noStartup: "なし。", vmTitle: "VM制限と待機プロセス", vmSub: "恒久的改善。", noVm: "警告なし。", safeTitle: "触らないで", safeSub: "正常なシステム機能。", notesTitle: "注記", notesSub: "通常の権限制限。", dockNone: "0件選択", dockNoneSub: "項目を選んでプラン作成", dockSel: "{n}件 · 約{size}", dockSelSub: "プランを表示してコピー", dockSafe: "安全項目", previewPlan: "プラン確認", modalTitle: "クリーンアップ計画", close: "閉じる", modalOptA: "A: IDをコピーしてAIへ。", modalOptB: "B: コマンドを確認。", copyIds: "IDコピー", copyCmds: "コマンドコピー", copiedIds: "コピー完了！", copiedCmds: "コピー完了！", toastSafe: "{n}件選択 ({size})", cats: { package_cache: "パッケージ", dev_build: "ビルド", browser_cache: "ブラウザ", electron_cache: "アプリ", simulator_vm: "シミュレータ", docker: "Docker", ai_model: "AIモデル", logs_dumps: "ログ", os_temp: "一時", trash: "ゴミ箱", chat_media: "チャット", large_download: "ダウンロード", stale_project_dep: "古い依存", other: "その他" }, oldBadge: "{d}日前" }
+  };
+
+  function normLang(code) {
+    if (!code) return null;
+    var c = String(code).toLowerCase().split(/[-_]/)[0];
+    return I18N[c] ? c : null;
+  }
+
+  var initialLang = "en";
+  if (SCAN && SCAN.lang && SCAN.lang !== "auto" && normLang(SCAN.lang)) {
+    initialLang = normLang(SCAN.lang);
+  } else {
+    initialLang = normLang(navigator.language || (navigator.languages && navigator.languages[0])) || "en";
+  }
+
+  var state = { lang: initialLang, selected: {}, openDetails: {}, search: "", activeTab: "overview" };
+
+  // Theme init
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-theme", prefersDark ? "dark" : "light");
+
+  function fmt(str, vars) {
+    return String(str || "").replace(/\{(\w+)\}/g, function (_, k) {
+      return vars && vars[k] != null ? vars[k] : "";
+    });
+  }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function fmtBytes(b) {
+    var n = Number(b) || 0;
+    if (n <= 0) return "0 B";
+    var units = ["B", "KB", "MB", "GB", "TB"];
+    var i = Math.min(Math.floor(Math.log(n) / Math.log(1024)), units.length - 1);
+    var v = n / Math.pow(1024, i);
+    return (i >= 3 ? v.toFixed(1) : Math.round(v)) + " " + units[i];
+  }
+  function fmtUptime(s) {
+    var sec = Number(s) || 0;
+    var d = Math.floor(sec / 86400);
+    var h = Math.floor((sec % 86400) / 3600);
+    return d > 0 ? d + "d " + h + "h" : h + "h " + Math.floor((sec % 3600) / 60) + "m";
+  }
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+  function copyText(txt, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { showToast(okMsg); }, function () { showToast("Select & copy"); });
+    } else { showToast("Select & copy"); }
+  }
+  function prettyAppName(name) {
+    var map = {
+      "com.apple.Virtualization.VirtualMachine": "Virtual Machine (Docker / Colima / Linux)",
+      "vmmemWSL": "WSL2 Linux Memory",
+      "vmmem": "WSL2 / Hyper-V Memory",
+      "MsMpEng": "Windows Defender",
+      "WindowServer": "WindowServer (Graphics)",
+      "kernel_task": "macOS Kernel / Thermal Control",
+      "Memory Compression": "Windows Memory Compression"
+    };
+    return map[name] || name;
+  }
+  function catGlyph(cat) {
+    var g = { package_cache: "PKG", dev_build: "DEV", browser_cache: "WEB", electron_cache: "APP", simulator_vm: "VM", docker: "CTR", ai_model: "AI", logs_dumps: "LOG", os_temp: "TMP", trash: "BIN", chat_media: "MSG", large_download: "DL", stale_project_dep: "OLD" };
+    return g[cat] || "DIR";
+  }
+  function catColor(cat) {
+    var c = { package_cache: "var(--seg-dev)", dev_build: "var(--seg-dev)", browser_cache: "var(--seg-browser)", electron_cache: "var(--seg-browser)", simulator_vm: "var(--seg-sim)", docker: "var(--seg-vm)", ai_model: "var(--seg-ai)", logs_dumps: "var(--seg-other)", os_temp: "var(--seg-other)", trash: "var(--seg-other)", chat_media: "var(--seg-ai)", large_download: "var(--seg-vm)", stale_project_dep: "var(--seg-dev)" };
+    return c[cat] || "var(--seg-other)";
+  }
+  function sumBytes(arr) { return arr.reduce(function (a, x) { return a + (Number(x.bytes) || 0); }, 0); }
+
+  var AR_ITEMS = {
+    "Homebrew download cache": ["كاش تحميلات Homebrew", "يُعاد تنزيلها فقط عند إعادة تثبيت الحزمة."],
+    "npm download cache": ["كاش تحميلات npm", "يُعاد إنشاؤه تلقائياً عند تشغيل npm install."],
+    "pnpm content-addressable store": ["مخزن pnpm", "يحذف الحزم غير المستخدمة فقط."],
+    "Yarn cache": ["كاش Yarn", "يُعاد إنشاؤه تلقائياً عند التثبيت."],
+    "Bun package cache": ["كاش حزم Bun", "يُعاد إنشاؤه عند التثبيت القادم."],
+    "pip download cache": ["كاش تحميلات pip", "يُعاد إنشاؤه عند تشغيل pip install."],
+    "uv Python cache": ["كاش uv لبايثون", "يُعاد إنشاؤه عند التشغيل القادم."],
+    "Go build cache": ["كاش بناء Go", "يُعاد بناؤه تلقائياً ولا يحذف الوحدات."],
+    "Cargo crate download cache": ["كاش حزم Cargo", "يُعاد تنزيلها عند الحاجة."],
+    "CocoaPods cache": ["كاش CocoaPods", "يُعاد تنزيلها عند تشغيل pod install."],
+    "Dart/Flutter pub cache": ["كاش حزم Dart / Flutter", "يُعاد تنزيل الحزم عند flutter pub get."],
+    "Gradle caches": ["كاش Gradle", "آمن لإعادة البناء لكن إعادة التنزيل قد تستغرق دقائق."],
+    "Maven local repository": ["مستودع Maven المحلي", "يُعاد تنزيله عند البناء القادم."],
+    "Google Chrome cache": ["كاش متصفح Chrome", "كاش فقط — لا يحذف المفضلة أو كلمات المرور أو الجلسات."],
+    "Brave browser cache": ["كاش متصفح Brave", "كاش فقط — يحتفظ بالملفات الشخصية والجلسات والإضافات."],
+    "Microsoft Edge cache": ["كاش متصفح Edge", "كاش فقط — يحتفظ بالمفضلة وكلمات المرور."],
+    "Arc browser cache": ["كاش متصفح Arc", "كاش فقط — يحتفظ بالتبويبات والمساحات."],
+    "Firefox cache": ["كاش متصفح Firefox", "كاش فقط — يحتفظ بالملفات الشخصية والمفضلة."],
+    "Playwright headless browsers": ["متصفحات Playwright", "يمكن إعادة تنزيلها بأمر npx playwright install."],
+    "Puppeteer headless browsers": ["متصفحات Puppeteer", "يمكن إعادة تنزيلها عند الحاجة."],
+    "VS Code cache": ["كاش VS Code", "كاش فقط — يحتفظ بالإعدادات والإضافات."],
+    "VS Code compiled code cache": ["كاش الشيفرة المجمعة لـ VS Code", "يُعاد إنشاؤه عند التشغيل."],
+    "VS Code downloaded extension VSIXs": ["حزم تثبيت إضافات VS Code القديمة", "الإضافات المثبتة تبقى كما هي."],
+    "Slack cache": ["كاش Slack", "كاش فقط — تبقى مسجلاً دخولك."],
+    "Slack service worker cache": ["كاش Service Worker لـ Slack", "يُعاد إنشاؤه عند التشغيل."],
+    "Discord cache": ["كاش Discord", "كاش فقط — تبقى مسجلاً دخولك."],
+    "Spotify cache (may include offline songs)": ["كاش Spotify (قد يشمل أغاني دون إنترنت)", "قد يحذف الأغاني المحملة مؤقتاً ويعيد تنزيلها."],
+    "Xcode DerivedData": ["بيانات بناء Xcode (DerivedData)", "آمن للحذف؛ سيعيد المشروع البناء من الصفر."],
+    "Xcode iOS DeviceSupport symbols": ["رموز دعم أجهزة iOS في Xcode", "يُعاد جلبها عند توصيل الجهاز."],
+    "Xcode Archives (app builds)": ["أرشيفات بناء Xcode", "يحتوي نسخ التطبيقات الموقعة وملفات dSYMs."],
+    "iOS/macOS Simulator devices": ["أجهزة المحاكي (iOS/macOS Simulators)", "يفضل حذف المحاكيات غير المتوفرة فقط عبر simctl."],
+    "Simulator runtime volumes": ["بيئات تشغيل المحاكي (Runtimes)", "حجمها عدة جيجابايت لإعادة التنزيل."],
+    "Android Virtual Devices (emulators)": ["محاكيات Android (AVDs)", "تحتوي صور النظام وبيانات التطبيقات بداخلها."],
+    "Docker Desktop VM disk (sparse)": ["قرص Docker الافتراضي", "لا تحذف Docker volumes تلقائياً (تحتوي قواعد بيانات)."],
+    "OrbStack VM & container data": ["بيانات OrbStack والآلات الافتراضية", "يحتوي حاويات وأقراص نشطة."],
+    "Colima VM disk data": ["قرص Colima الافتراضي", "يحتوي صور لينكس وحالة الحاويات."],
+    "UTM virtual machines": ["آلات UTM الافتراضية", "يحتوي أقراص أنظمة كاملة."],
+    "Ollama local LLM models": ["نماذج Ollama المحلية", "أحجام ضخمة؛ احذف كل نموذج منفرداً بأمر ollama rm."],
+    "HuggingFace model & dataset cache": ["كاش نماذج HuggingFace", "قد يحتوي نماذج ضخمة."],
+    "LM Studio local models": ["نماذج LM Studio المحلية", "أوزان نماذج بحجم عدة جيجابايت."],
+    "User crash & diagnostic reports": ["تقارير الأعطال والتشخيص", "آمن للحذف إلا إذا كنت تشخّص عطلاً حديثاً."],
+    "User application logs": ["سجلات التطبيقات", "يفضل حذف السجلات الأقدم من 14 يوماً فقط."],
+    "Trash bin": ["سلة المهملات", "إفراغ السلة غير قابل للتراجع — راجعها أولاً."],
+    "macOS virtual memory (swap/sleepimage)": ["ذاكرة macOS الافتراضية (Swap)", "يديرها النظام تلقائياً — لا تحذفها يدوياً أبداً."],
+    "Total ~/Library/Caches (includes items listed above)": ["إجمالي ~/Library/Caches (يشمل العناصر أعلاه)", "رقم إجمالي فقط — لا تحذف المجلد بالكامل يدوياً."],
+    "macOS Cached / Inactive Memory": ["الذاكرة المؤقتة الصحية (macOS Cache)", "كاش صحي يسرّع التطبيقات ويتنازل عنه النظام فوراً عند الحاجة. لا تستخدم برامج تنظيف الرام."],
+    "macOS /System & Swap Volume": ["مجلد النظام والسواب", "محمي ويديره النظام تلقائياً؛ تخفيف ضغط الرام يقلل حجمه."],
+    "Windows Standby / Cached RAM": ["ذاكرة Windows المؤقتة (Standby)", "كاش صحي يفرغه النظام فوراً عند الحاجة. لا تستخدم برامج تنظيف الرام."],
+    "WinSxS Component Store": ["مخزن مكونات WinSxS", "لا تحذفه يدوياً أبداً؛ استخدم DISM فقط عند الحاجة."],
+    "Memory Compression & pagefile.sys": ["ضغط الذاكرة وملف pagefile.sys", "حمايات أساسية لمنع تعطل البرامج — اتركها مفعلة."],
+    "User Temp folder": ["مجلد الملفات المؤقتة للمستخدم", "ملفات مؤقتة فقط؛ الملفات قيد الاستخدام يتم تخطيها."],
+    "Windows Temp folder": ["مجلد Windows المؤقت", "ملفات مؤقتة للنظام (يتطلب صلاحية مسؤول)."],
+    "App crash dumps": ["ملفات انهيار التطبيقات", "آمنة للحذف إلا إذا كنت تشخّص عطلاً حديثاً."],
+    "Windows hibernation file (hiberfil.sys)": ["ملف السبات (hiberfil.sys)", "لا تحذفه يدوياً؛ استخدم powercfg لتقليصه أو إيقافه."],
+    "Windows pagefile (pagefile.sys)": ["ملف الذاكرة الافتراضية (pagefile.sys)", "يديره Windows تلقائياً — لا تحذفه أبداً."],
+    "Previous Windows build (Windows.old)": ["نسخة Windows السابقة (Windows.old)", "تُلزم للتراجع عن آخر تحديث. تُحذف من الإعدادات فقط."],
+    "Winget download cache": ["كاش تحميلات Winget", "ملفات تثبيت فقط؛ التطبيقات المثبتة تبقى سليمة."],
+    "Scoop download cache": ["كاش تحميلات Scoop", "ملفات تثبيت قديمة فقط."],
+    "NuGet HTTP cache": ["كاش NuGet", "كاش تنزيلات آمن فقط."],
+    "NuGet global packages": ["حزم NuGet المحلية", "يمكن استعادتها بأمر dotnet restore."],
+    "Playwright browsers": ["متصفحات Playwright", "يمكن إعادة تنزيلها بأمر npx playwright install."]
+  };
+
+  function locItem(title, note) {
+    if (state.lang === "ar") {
+      if (AR_ITEMS[title]) return { title: AR_ITEMS[title][0], note: AR_ITEMS[title][1] || note };
+      if (/^Time Machine Local Snapshots/i.test(title)) {
+        return { title: title.replace(/^Time Machine Local Snapshots/i, "لقطات Time Machine المحلية"), note: "يستعيدها النظام تلقائياً عند انخفاض المساحة." };
+      }
+      if (/^WSL2 \/ Docker virtual disk/i.test(title)) {
+        return { title: title.replace(/^WSL2 \/ Docker virtual disk/i, "قرص WSL2 / Docker الافتراضي"), note: "ينمو تلقائياً ولا يتقلص إلا بعد الضغط (compact). لا تحذفه أبداً." };
+      }
+      if (/^Total .*Library\/Caches/i.test(title)) {
+        return { title: "إجمالي ~/Library/Caches (يشمل العناصر أعلاه)", note: "إجمالي للعرض فقط — لا تحذفه بالكامل." };
+      }
+    }
+    return { title: title, note: note };
+  }
+
+  function fmtSignedBytes(b) {
+    var n = Number(b) || 0;
+    if (n === 0) return "0 B";
+    return (n > 0 ? "+" : "−") + fmtBytes(Math.abs(n));
+  }
+
+  if (!SCAN) {
+    document.getElementById("heroGrid").innerHTML = '<div class="card"><h2>No scan data embedded</h2></div>';
+    return;
+  }
+
+  // Normalize datasets once
+  var rawFindings = (SCAN.storage && SCAN.storage.findings) || [];
+  var largeFiles = (SCAN.storage && SCAN.storage.large_files) || [];
+  var staleDeps = (SCAN.storage && SCAN.storage.stale_project_deps) || [];
+  var overviewRows = [], lockedFindings = [], actionItems = [];
+
+  rawFindings.forEach(function (f) {
+    if (f.category === "app_support_review") overviewRows.push(f);
+    else if (f.tier === "NEVER_TOUCH") lockedFindings.push(f);
+    else actionItems.push(f);
+  });
+  staleDeps.forEach(function (d) {
+    actionItems.push({
+      id: d.id, category: "stale_project_dep", title: d.kind + " (" + d.age_days + "d)",
+      path: d.path, bytes: d.bytes, tier: "REVIEW_REVERSIBLE", reversible: true,
+      impact_note: "Inactive project dependency folder — reinstallable anytime.",
+      official_command: null, execute_command: null, requires_app_quit: [], note: ""
+    });
+  });
+  largeFiles.forEach(function (lf) {
+    var fname = String(lf.path || "").split(/[\/\\]/).pop() || lf.path;
+    actionItems.push({
+      id: lf.id, category: "large_download", title: fname,
+      path: lf.path, bytes: lf.bytes, tier: "REVIEW_REVERSIBLE", reversible: true,
+      impact_note: "Large file in Downloads (" + lf.age_days + "d old). Move to Trash first.",
+      official_command: null, execute_command: null, requires_app_quit: [], note: ""
+    });
+  });
+
+  var safeItems = actionItems.filter(function (x) { return x.tier === "SAFE_AUTO"; });
+  var reviewItems = actionItems.filter(function (x) { return x.tier === "REVIEW_REVERSIBLE"; });
+  var carefulItems = actionItems.filter(function (x) { return x.tier === "HIGH_IMPACT"; });
+  var safeTotal = sumBytes(safeItems), reviewTotal = sumBytes(reviewItems), carefulTotal = sumBytes(carefulItems);
+
+  function renderAll() {
+    var T = I18N[state.lang] || I18N.en;
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = T.dir;
+    document.title = T.title;
+    document.getElementById("langSelect").value = state.lang;
+
+    var curTheme = document.documentElement.getAttribute("data-theme");
+    document.getElementById("themeBtn").textContent = curTheme === "dark" ? T.lightMode : T.darkMode;
+
+    var os = SCAN.os || {};
+    document.getElementById("appTitle").textContent = T.title;
+    document.getElementById("osChip").textContent = (os.name || os.platform || "OS") + " " + (os.version || "") + " · " + (os.arch || "");
+    document.getElementById("subtitle").textContent = fmt(T.subtitle, { up: fmtUptime(os.uptime_seconds), sec: ((SCAN.scan_duration_ms || 0) / 1000).toFixed(1) });
+
+    document.getElementById("tabOverview").textContent = T.tabOverview;
+    document.getElementById("tabStorageLbl").textContent = T.tabStorage;
+    document.getElementById("tabCntStorage").textContent = actionItems.length;
+    document.getElementById("tabMemory").textContent = T.tabMemory;
+    document.getElementById("tabSafe").textContent = T.tabSafe;
+
+    // Boot + RAM verdict
+    var vols = (SCAN.storage && SCAN.storage.volumes) || [];
+    var boot = vols.filter(function (x) { return x.is_boot; })[0] || vols[0] || {};
+    var r = SCAN.ram || {}, v = SCAN.verdict || {};
+    var topApps = r.top_apps || [];
+    var top3Names = topApps.filter(function (a) { return !a.is_protected; }).slice(0, 3).map(function (a) { return prettyAppName(a.name); });
+    var totalRamGB = Math.round((r.total_bytes || 0) / 1073741824);
+    var swapGB = (r.swap_used_bytes || 0) / 1073741824;
+
+    var ramHeadline = T.ramAllGood, ramBadgeCls = "b-safe", ramBadgeTxt = T.healthy, ramExplain = T.ramExplainGood;
+    if (v.ram_status === "CRITICAL" || (r.nonpaged_pool_bytes && r.nonpaged_pool_bytes > 2147483648)) {
+      ramHeadline = T.ramTight; ramBadgeCls = "b-crit"; ramBadgeTxt = T.needsAttn;
+      ramExplain = (r.nonpaged_pool_bytes && r.nonpaged_pool_bytes > 2147483648)
+        ? fmt(T.ramExplainPool, { pool: fmtBytes(r.nonpaged_pool_bytes) })
+        : fmt(T.ramExplainCrit, { swap: fmtBytes(r.swap_used_bytes) });
+    } else if (v.ram_status === "WARN" || swapGB >= 1) {
+      ramHeadline = fmt(T.ramSwap, { swap: fmtBytes(r.swap_used_bytes) }); ramBadgeCls = "b-review"; ramBadgeTxt = T.slightlyBusy;
+      ramExplain = fmt(T.ramExplainWarn, { swap: fmtBytes(r.swap_used_bytes), total: totalRamGB, apps: top3Names.join(", ") });
+    }
+
+    var diskBadgeCls = v.disk_status === "CRITICAL" ? "b-crit" : (v.disk_status === "WARN" ? "b-review" : "b-safe");
+    var diskBadgeTxt = v.disk_status === "CRITICAL" ? T.lowSpace : (v.disk_status === "WARN" ? T.gettingTight : T.healthy);
+
+    // Before -> After comparison receipt (if --compare / -CompareJson was provided)
+    var cmp = SCAN.comparison;
+    var cmpSlot = document.getElementById("compareSlot");
+    if (cmp && cmpSlot) {
+      var diskFreed = Number(cmp.disk_free_delta_bytes) || 0;
+      var swapDelta = Number(cmp.swap_used_delta_bytes) || 0;
+      var ramDelta = Number(cmp.ram_available_delta_bytes) || 0;
+      var safeReduced = (Number(cmp.previous_safe_bytes) || 0) - (Number(cmp.current_safe_bytes) || 0);
+      var changedList = cmp.changed_items || [];
+      cmpSlot.innerHTML =
+        '<div class="card" style="border-color:var(--safe-border);background:linear-gradient(145deg,var(--safe-soft) 0%,var(--surface) 60%)">' +
+          '<div class="card-head" style="margin-bottom:10px"><div><h2>' + esc(T.cmpTitle) + '</h2><p class="card-sub">' + esc(fmt(T.cmpSub, { ts: cmp.previous_generated_at || "previous" })) + '</p></div><span class="badge b-safe">' + esc(T.cmpVerified || "Verified") + '</span></div>' +
+          '<div class="cat-grid" style="margin-top:0">' +
+            '<div class="cat-tile"><div class="ct-top">' + esc(T.cmpDisk) + '</div><div class="ct-val" style="color:' + (diskFreed >= 0 ? 'var(--safe)' : 'var(--review)') + '"><span class="ltr-num">' + esc(fmtSignedBytes(diskFreed)) + '</span></div></div>' +
+            '<div class="cat-tile"><div class="ct-top">' + esc(T.cmpSafeDrop) + '</div><div class="ct-val"><span class="ltr-num">' + esc(fmtSignedBytes(safeReduced)) + '</span></div></div>' +
+            '<div class="cat-tile"><div class="ct-top">' + esc(T.cmpSwap) + '</div><div class="ct-val" style="color:' + (swapDelta <= 0 ? 'var(--safe)' : 'var(--review)') + '"><span class="ltr-num">' + esc(fmtSignedBytes(swapDelta)) + '</span></div></div>' +
+            '<div class="cat-tile"><div class="ct-top">' + esc(T.cmpRamAvail) + '</div><div class="ct-val"><span class="ltr-num">' + esc(fmtSignedBytes(ramDelta)) + '</span></div></div>' +
+          '</div>' +
+          (changedList.length ? '<div style="margin-top:12px;font-size:0.83rem"><strong>' + esc(T.cmpResolved) + ' (' + changedList.length + '):</strong> ' +
+            changedList.slice(0, 6).map(function (c) { var li = locItem(c.title, ""); return esc(li.title) + ' (<span class="ltr-num">' + esc(fmtSignedBytes(c.delta_bytes)) + '</span>)'; }).join(" · ") + '</div>' : '') +
+        '</div>';
+    } else if (cmpSlot) {
+      cmpSlot.innerHTML = "";
+    }
+
+    // Hero grid
+    document.getElementById("heroGrid").innerHTML =
+      '<div class="hero-card safe-highlight">' +
+        '<div class="hero-label"><span>' + esc(T.safeHeroLbl) + '</span><span class="badge b-safe">' + esc(T.zeroRisk) + '</span></div>' +
+        '<div class="hero-value" style="color:var(--safe)"><span class="ltr-num">' + fmtBytes(safeTotal) + '</span></div>' +
+        '<div class="hero-desc">' + esc(fmt(T.safeHeroDesc, { n: safeItems.length })) + '</div>' +
+        '<div class="hero-actions"><button class="btn btn-safe btn-sm" id="heroSelectSafe" type="button"' + (safeItems.length ? '' : ' disabled') + '>' + esc(fmt(T.selectSafeBtn, { size: fmtBytes(safeTotal) })) + '</button></div>' +
+      '</div>' +
+      '<div class="hero-card review-highlight">' +
+        '<div class="hero-label"><span>' + esc(T.reviewHeroLbl) + '</span><span class="badge b-review">' + esc(T.youDecide) + '</span></div>' +
+        '<div class="hero-value" style="color:var(--review)"><span class="ltr-num">' + fmtBytes(reviewTotal) + '</span></div>' +
+        '<div class="hero-desc">' + esc(fmt(T.reviewHeroDesc, { n: reviewItems.length, careful: fmtBytes(carefulTotal) })) + '</div>' +
+        '<div class="hero-actions"><button class="btn btn-sm" type="button" data-goto="storage">' + esc(T.reviewListBtn) + '</button></div>' +
+      '</div>' +
+      '<div class="hero-card ram-highlight">' +
+        '<div class="hero-label"><span>' + esc(T.ramHeroLbl) + '</span><span class="badge ' + ramBadgeCls + '">' + esc(ramBadgeTxt) + '</span></div>' +
+        '<div class="hero-value">' + esc(ramHeadline) + '</div>' +
+        '<div class="hero-desc">' + esc(ramExplain) + '</div>' +
+        '<div class="hero-actions"><button class="btn btn-sm" type="button" data-goto="memory">' + esc(T.seeAppsBtn) + '</button></div>' +
+      '</div>';
+
+    // Notice pill
+    var warns = SCAN.warnings || [];
+    document.getElementById("noticeSlot").innerHTML = warns.length ?
+      '<details class="notice-pill"><summary><span><strong>' + esc(T.scanNote) + '</strong> ' + esc(fmt(T.scanNoteBody, { n: warns.length })) + '</span><span class="link">' + esc(T.showDetails) + '</span></summary>' +
+      '<ul>' + warns.map(function (w) { return '<li><strong>' + esc(w.scope) + ':</strong> ' + esc(w.message) + '</li>'; }).join("") + '</ul></details>' : "";
+
+    // Category breakdown
+    document.getElementById("catCardTitle").textContent = T.catCardTitle;
+    document.getElementById("catCardSub").textContent = T.catCardSub;
+    document.getElementById("btnOpenStorage").textContent = T.openStorageBtn;
+    var catTotals = {};
+    actionItems.forEach(function (it) { var k = it.category || "other"; catTotals[k] = (catTotals[k] || 0) + (Number(it.bytes) || 0); });
+    var catEntries = Object.keys(catTotals).map(function (k) { return { key: k, bytes: catTotals[k], label: (T.cats && T.cats[k]) || k, color: catColor(k) }; }).sort(function (a, b) { return b.bytes - a.bytes; });
+    var totalAct = sumBytes(actionItems) || 1;
+    document.getElementById("catBar").innerHTML = catEntries.map(function (c) {
+      return '<span style="width:' + Math.max(1.2, c.bytes / totalAct * 100).toFixed(1) + '%;background:' + c.color + '" title="' + esc(c.label + ": " + fmtBytes(c.bytes)) + '"></span>';
+    }).join("");
+    document.getElementById("catGrid").innerHTML = catEntries.map(function (c) {
+      return '<div class="cat-tile"><div class="ct-top"><span class="legend-item"><i class="dot" style="background:' + c.color + '"></i>' + esc(c.label) + '</span><span>' + Math.round(c.bytes / totalAct * 100) + '%</span></div><div class="ct-val"><span class="ltr-num">' + fmtBytes(c.bytes) + '</span></div></div>';
+    }).join("");
+
+    // Disk health
+    var bt = boot.total_bytes || 1, bPurge = Math.max(0, boot.purgeable_bytes || 0), bUsed = Math.max(0, (boot.used_bytes || 0) - bPurge);
+    document.getElementById("diskHealthTitle").textContent = T.diskHealthTitle;
+    document.getElementById("diskHealthSub").textContent = fmt(T.diskHealthSub, { label: boot.label || "Boot", free: fmtBytes(boot.free_bytes), total: fmtBytes(boot.total_bytes) });
+    document.getElementById("diskStatusBadge").innerHTML = '<span class="badge ' + diskBadgeCls + '">' + esc(diskBadgeTxt) + '</span>';
+    document.getElementById("diskBar").innerHTML =
+      '<span style="width:' + (bUsed / bt * 100).toFixed(1) + '%;background:var(--seg-dev)"></span>' +
+      (bPurge > 0 ? '<span style="width:' + (bPurge / bt * 100).toFixed(1) + '%;background:var(--seg-cache)"></span>' : '');
+    document.getElementById("diskLegend").innerHTML =
+      '<span class="legend-item"><i class="dot" style="background:var(--seg-dev)"></i>' + esc(T.used) + ' (' + fmtBytes(bUsed) + ')</span>' +
+      (bPurge > 0 ? '<span class="legend-item"><i class="dot" style="background:var(--seg-cache)"></i>' + esc(T.purgeable) + ' (' + fmtBytes(bPurge) + ')</span>' : '') +
+      '<span class="legend-item"><i class="dot" style="background:var(--seg-free)"></i>' + esc(T.free) + ' (' + fmtBytes(boot.free_bytes) + ')</span>';
+
+    // RAM bars
+    function paintRamBar(bid, lid) {
+      var rt = r.total_bytes || 1, act = r.active_or_in_use_bytes || 0, wir = r.wired_or_kernel_bytes || 0, cmp = r.compressed_bytes || 0, cch = r.cached_or_standby_bytes || 0;
+      document.getElementById(bid).innerHTML =
+        '<span style="width:' + (act / rt * 100).toFixed(1) + '%;background:var(--seg-dev)"></span>' +
+        '<span style="width:' + (wir / rt * 100).toFixed(1) + '%;background:var(--seg-wired)"></span>' +
+        (cmp > 0 ? '<span style="width:' + (cmp / rt * 100).toFixed(1) + '%;background:var(--seg-comp)"></span>' : '') +
+        '<span style="width:' + (cch / rt * 100).toFixed(1) + '%;background:var(--seg-cache)"></span>';
+      document.getElementById(lid).innerHTML =
+        '<span class="legend-item"><i class="dot" style="background:var(--seg-dev)"></i>' + esc(T.appsMem) + ' (' + fmtBytes(act) + ')</span>' +
+        '<span class="legend-item"><i class="dot" style="background:var(--seg-wired)"></i>' + esc(T.sysMem) + ' (' + fmtBytes(wir) + ')</span>' +
+        (cmp > 0 ? '<span class="legend-item"><i class="dot" style="background:var(--seg-comp)"></i>' + esc(T.compMem) + ' (' + fmtBytes(cmp) + ')</span>' : '') +
+        '<span class="legend-item"><i class="dot" style="background:var(--seg-cache)"></i>' + esc(T.cacheMem) + ' (' + fmtBytes(cch) + ')</span>';
+    }
+    document.getElementById("ramHealthTitle").textContent = T.ramHealthTitle;
+    document.getElementById("ramHealthSub").textContent = fmt(T.ramHealthSub, { total: fmtBytes(r.total_bytes), avail: fmtBytes(r.available_bytes) });
+    document.getElementById("ramStatusBadge").innerHTML = '<span class="badge ' + ramBadgeCls + '">' + esc(ramBadgeTxt) + '</span>';
+    document.getElementById("ramBadgeDetail").innerHTML = '<span class="badge ' + ramBadgeCls + '">' + esc(ramBadgeTxt) + '</span>';
+    paintRamBar("ramBarOv", "ramLegendOv");
+    paintRamBar("ramBarDet", "ramLegendDet");
+
+    // Memory tab
+    document.getElementById("memTitle").textContent = T.memTitle;
+    document.getElementById("memSub").textContent = T.memSub;
+    document.getElementById("ramCallout").innerHTML = '<div class="callout ' + (ramBadgeCls === "b-safe" ? "ok" : "warn") + '">' + esc(ramExplain) + '</div>';
+    var mStats = [
+      { l: T.statTotalRam, v: fmtBytes(r.total_bytes) },
+      { l: T.statAvail, v: fmtBytes(r.available_bytes) },
+      { l: T.statSwap, v: fmtBytes(r.swap_used_bytes) }
+    ];
+    if (r.pressure_free_pct != null) mStats.push({ l: T.statHeadroom, v: r.pressure_free_pct + "%" });
+    if (r.nonpaged_pool_bytes != null) mStats.push({ l: T.statPool, v: fmtBytes(r.nonpaged_pool_bytes) });
+    if (r.committed_bytes != null && r.commit_limit_bytes) mStats.push({ l: T.statCommit, v: fmtBytes(r.committed_bytes) + " / " + fmtBytes(r.commit_limit_bytes) });
+    document.getElementById("ramStatsGrid").innerHTML = mStats.map(function (s) {
+      return '<div class="cat-tile"><div class="ct-top">' + esc(s.l) + '</div><div class="ct-val">' + esc(s.v) + '</div></div>';
+    }).join("");
+
+    document.getElementById("topAppsTitle").textContent = T.topAppsTitle;
+    document.getElementById("topAppsSub").textContent = T.topAppsSub;
+    var maxApp = topApps.length ? Math.max(topApps[0].memory_bytes || 1, 1) : 1;
+    document.getElementById("appList").innerHTML = topApps.length ? topApps.slice(0, 12).map(function (a) {
+      var pct = Math.max(2, Math.round(a.memory_bytes / maxApp * 100));
+      var cls = a.is_protected ? "prot" : (a.classification === "vm_container" ? "vm" : (a.classification === "browser" ? "browser" : ""));
+      return '<div class="app-row"><div class="app-name">' + esc(prettyAppName(a.name)) + '<span class="app-meta">' + a.process_count + ' ' + esc(a.process_count === 1 ? T.proc1 : T.procs) + (a.is_protected ? ' · ' + esc(T.sysProt) : '') + '</span></div>' +
+        '<div class="app-size">' + fmtBytes(a.memory_bytes) + '</div><div class="app-track"><div class="app-fill ' + cls + '" style="width:' + pct + '%"></div></div></div>';
+    }).join("") : '<div class="empty">' + esc(T.noProc) + '</div>';
+
+    var vmConfigs = r.vm_configs || [], startups = r.startup_items || [], suspects = r.suspect_processes || [];
+    document.getElementById("memExtras").innerHTML =
+      '<div class="card" style="margin-bottom:0"><h2>' + esc(T.startupTitle) + '</h2><p class="card-sub" style="margin-bottom:12px">' + esc(T.startupSub) + '</p>' +
+      (startups.length ? startups.map(function (s) {
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)"><div><strong style="font-size:0.86rem">' + esc(s.name) + '</strong><div class="app-meta">' + esc(s.running ? T.runningNow : T.loadsLogin) + '</div></div><span class="badge ' + (s.is_protected ? "b-locked" : "b-review") + '">' + esc(s.is_protected ? T.badgeLocked : T.badgeReview) + '</span></div>';
+      }).join("") : '<div class="empty" style="padding-inline-start:0">' + esc(T.noStartup) + '</div>') + '</div>' +
+      '<div class="card" style="margin-bottom:0"><h2>' + esc(T.vmTitle) + '</h2><p class="card-sub" style="margin-bottom:12px">' + esc(T.vmSub) + '</p>' +
+      vmConfigs.map(function (c) { return '<div class="safe-card" style="margin-bottom:10px"><h4>' + esc(c.name) + '</h4><p>' + esc(c.note) + '</p></div>'; }).join("") +
+      suspects.map(function (p) { return '<div class="safe-card" style="margin-bottom:10px"><h4>' + esc(p.name + " (PID " + p.pid + ")") + ' <span class="badge b-review">' + fmtBytes(p.memory_bytes) + '</span></h4><p>' + esc(p.reason) + '</p></div>'; }).join("") +
+      ((!vmConfigs.length && !suspects.length) ? '<div class="empty" style="padding-inline-start:0">' + esc(T.noVm) + '</div>' : '') + '</div>';
+
+    // Safe tab
+    document.getElementById("safeTitle").textContent = T.safeTitle;
+    document.getElementById("safeSub").textContent = T.safeSub;
+    var leaveAlone = (SCAN.leave_alone || []).concat(lockedFindings.map(function (f) { return { name: f.title, bytes: f.bytes, why: f.impact_note }; }));
+    if (overviewRows.length) leaveAlone.push({ name: overviewRows[0].title, bytes: overviewRows[0].bytes, why: overviewRows[0].impact_note });
+    document.getElementById("safeGrid").innerHTML = leaveAlone.map(function (item) {
+      var li = locItem(item.name, item.why);
+      return '<div class="safe-card"><h4><span>' + esc(li.title) + '</span>' + (item.bytes > 0 ? '<span class="badge b-locked">' + fmtBytes(item.bytes) + '</span>' : '') + '</h4><p>' + esc(li.note) + '</p></div>';
+    }).join("");
+    if (warns.length) {
+      document.getElementById("scanNotesCard").style.display = "block";
+      document.getElementById("notesTitle").textContent = T.notesTitle;
+      document.getElementById("notesSub").textContent = T.notesSub;
+      document.getElementById("scanNotesList").innerHTML = warns.map(function (w) {
+        return '<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:0.84rem"><strong>' + esc(w.scope) + '</strong><div class="app-meta">' + esc(w.message) + '</div></div>';
+      }).join("");
+    }
+
+    // Storage toolbar & dock static strings
+    document.getElementById("searchBox").placeholder = T.searchPh;
+    document.getElementById("btnQuickSafe").textContent = T.selectAllSafe;
+    document.getElementById("btnClearTop").textContent = T.clearSel;
+    document.getElementById("btnDockSafe").textContent = T.dockSafe;
+    document.getElementById("btnPreviewPlan").textContent = T.previewPlan;
+    document.getElementById("modalTitle").textContent = T.modalTitle;
+    document.getElementById("modalClose").textContent = T.close;
+    document.getElementById("modalOptA").textContent = T.modalOptA;
+    document.getElementById("modalOptB").textContent = T.modalOptB;
+    document.getElementById("btnCopyApproval").textContent = T.copyIds;
+    document.getElementById("btnCopyCommands").textContent = T.copyCmds;
+
+    // Bind hero buttons created dynamically
+    var hb = document.getElementById("heroSelectSafe");
+    if (hb) hb.addEventListener("click", function () { selectSafe(); switchTab("storage"); });
+    document.querySelectorAll("#panel-overview [data-goto]").forEach(function (b) {
+      b.addEventListener("click", function () { switchTab(b.getAttribute("data-goto")); });
+    });
+
+    renderStorage();
+    updateDock();
+  }
+
+  function renderStorage() {
+    var T = I18N[state.lang] || I18N.en;
+    var q = state.search.toLowerCase();
+    var match = function (x) {
+      if (!q) return true;
+      return (x.title + " " + x.path + " " + x.impact_note + " " + ((T.cats && T.cats[x.category]) || "")).toLowerCase().indexOf(q) !== -1;
+    };
+    var groups = [
+      { title: T.grpSafe, desc: T.grpSafeDesc, badge: "b-safe", badgeTxt: T.badgeSafe, items: safeItems.filter(match) },
+      { title: T.grpReview, desc: T.grpReviewDesc, badge: "b-review", badgeTxt: T.badgeReview, items: reviewItems.filter(match) },
+      { title: T.grpCareful, desc: T.grpCarefulDesc, badge: "b-careful", badgeTxt: T.badgeCareful, items: carefulItems.filter(match) }
+    ];
+    document.getElementById("storageGroups").innerHTML = groups.map(function (g) {
+      var rows = g.items.length ? g.items.map(function (it) {
+        var li = locItem(it.title, it.impact_note);
+        var isSel = !!state.selected[it.id], isOpen = !!state.openDetails[it.id];
+        var cmd = it.execute_command || it.official_command || "";
+        return '<div class="item' + (isSel ? " selected" : "") + (isOpen ? " open" : "") + '">' +
+          '<div class="item-main">' +
+            '<input class="item-check" type="checkbox" data-id="' + esc(it.id) + '"' + (isSel ? " checked" : "") + '>' +
+            '<div class="item-icon">' + esc(catGlyph(it.category)) + '</div>' +
+            '<div><div class="item-title">' + esc(li.title) + '</div><div class="item-sub">' + esc(li.note) + '</div></div>' +
+            '<div class="item-size">' + fmtBytes(it.bytes) + '</div>' +
+            '<button class="detail-toggle" type="button" data-toggle="' + esc(it.id) + '">' + esc(isOpen ? T.hide : T.details) + '</button>' +
+          '</div>' +
+          '<div class="item-details"><div class="detail-box">' +
+            '<div class="detail-kv"><span>ID: <strong>' + esc(it.id) + '</strong></span><span>' + esc(T.reversible) + ': <strong>' + esc(it.reversible ? T.yes : T.no) + '</strong></span>' +
+            (it.requires_app_quit && it.requires_app_quit.length ? '<span>' + esc(T.closeFirst) + ': <strong>' + esc(it.requires_app_quit.join(", ")) + '</strong></span>' : '') + '</div>' +
+            '<div><strong>' + esc(T.pathLbl) + ':</strong><div class="mono">' + esc(it.path) + '</div></div>' +
+            (cmd ? '<div><strong>' + esc(it.execute_command ? T.cmdApprove : T.cmdInspect) + ':</strong><div class="mono">' + esc(cmd) + '</div></div>' : '') +
+          '</div></div></div>';
+      }).join("") : '<div class="empty">' + esc(T.noMatch) + '</div>';
+      return '<div class="group"><div class="group-head"><div><h3>' + esc(g.title) + ' <span class="badge ' + g.badge + '">' + esc(g.badgeTxt) + '</span></h3><p>' + esc(g.desc) + '</p></div><span class="group-total">' + fmtBytes(sumBytes(g.items)) + '</span></div>' + rows + '</div>';
+    }).join("");
+
+    document.querySelectorAll(".item-check").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var id = cb.getAttribute("data-id");
+        state.selected[id] = cb.checked;
+        var row = cb.closest(".item"); if (row) row.classList.toggle("selected", cb.checked);
+        updateDock();
+      });
+    });
+    document.querySelectorAll("[data-toggle]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var T2 = I18N[state.lang] || I18N.en;
+        var id = btn.getAttribute("data-toggle");
+        state.openDetails[id] = !state.openDetails[id];
+        var row = btn.closest(".item"); if (row) row.classList.toggle("open", state.openDetails[id]);
+        btn.textContent = state.openDetails[id] ? T2.hide : T2.details;
+      });
+    });
+  }
+
+  function updateDock() {
+    var T = I18N[state.lang] || I18N.en;
+    var sel = actionItems.filter(function (x) { return state.selected[x.id]; });
+    document.getElementById("dockTitle").textContent = sel.length ? fmt(T.dockSel, { n: sel.length, size: fmtBytes(sumBytes(sel)) }) : T.dockNone;
+    document.getElementById("dockSub").textContent = sel.length ? T.dockSelSub : T.dockNoneSub;
+    document.getElementById("btnPreviewPlan").disabled = sel.length === 0;
+  }
+
+  function switchTab(name) {
+    state.activeTab = name;
+    document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-tab") === name); });
+    document.querySelectorAll(".panel").forEach(function (p) { p.classList.toggle("active", p.id === "panel-" + name); });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function selectSafe() {
+    var T = I18N[state.lang] || I18N.en;
+    safeItems.forEach(function (x) { state.selected[x.id] = true; });
+    renderStorage(); updateDock();
+    showToast(fmt(T.toastSafe, { n: safeItems.length, size: fmtBytes(safeTotal) }));
+  }
+
+  document.querySelectorAll(".tab").forEach(function (t) { t.addEventListener("click", function () { switchTab(t.getAttribute("data-tab")); }); });
+  document.getElementById("btnQuickSafe").addEventListener("click", selectSafe);
+  document.getElementById("btnDockSafe").addEventListener("click", selectSafe);
+  document.getElementById("btnClearTop").addEventListener("click", function () { state.selected = {}; renderStorage(); updateDock(); });
+  document.getElementById("searchBox").addEventListener("input", function (e) { state.search = (e.target.value || "").trim(); renderStorage(); });
+  document.getElementById("langSelect").addEventListener("change", function (e) { state.lang = e.target.value; renderAll(); });
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    var T = I18N[state.lang] || I18N.en;
+    document.getElementById("themeBtn").textContent = next === "dark" ? T.lightMode : T.darkMode;
+  });
+
+  document.getElementById("btnPreviewPlan").addEventListener("click", function () {
+    var sel = actionItems.filter(function (x) { return state.selected[x.id]; });
+    document.getElementById("modalApproval").textContent = "approve " + sel.map(function (x) { return x.id; }).join(", ");
+    var lines = ["# Est. total: " + fmtBytes(sumBytes(sel))];
+    sel.forEach(function (x) {
+      lines.push("", "# " + x.id + ": " + x.title + " (" + fmtBytes(x.bytes) + ")");
+      if (x.execute_command) lines.push(x.execute_command);
+      else if (x.official_command) lines.push("# Inspect: " + x.official_command);
+      else lines.push("# Manual: " + x.path);
+    });
+    document.getElementById("modalCommands").textContent = lines.join("\n");
+    document.getElementById("modalBg").classList.add("open");
+  });
+  document.getElementById("modalClose").addEventListener("click", function () { document.getElementById("modalBg").classList.remove("open"); });
+  document.getElementById("modalBg").addEventListener("click", function (ev) { if (ev.target === ev.currentTarget) ev.currentTarget.classList.remove("open"); });
+  document.getElementById("btnCopyApproval").addEventListener("click", function () { copyText(document.getElementById("modalApproval").textContent, (I18N[state.lang] || I18N.en).copiedIds); });
+  document.getElementById("btnCopyCommands").addEventListener("click", function () { copyText(document.getElementById("modalCommands").textContent, (I18N[state.lang] || I18N.en).copiedCmds); });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

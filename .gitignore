@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+scan*.json
+report*.html
+!examples/demo-snapshot.json
+!templates/report.html
+node_modules/
+__pycache__/

@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate-unix:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check bash syntax on scan_mac.sh
+        run: bash -n scripts/scan_mac.sh
+
+      - name: Validate SVG assets
+        run: |
+          xmllint --noout assets/logo.svg assets/hero-banner.svg assets/before-after.svg
+
+      - name: Validate HTML template placeholder and embedded JS
+        run: |
+          node -e '
+            const fs = require("fs");
+            const tpl = fs.readFileSync("templates/report.html", "utf8");
+            const token = "/*__SCAN_JSON__*/null";
+            if (!tpl.includes(token)) throw new Error("Missing JSON placeholder token");
+            const m = tpl.match(/<script>([\s\S]*?)<\/script>/);
+            if (!m) throw new Error("Missing script tag");
+            new Function(m[1]);
+            console.log("HTML template & embedded JS OK");
+          '
+
+      - name: Validate demo snapshot JSON
+        run: |
+          python3 -c '
+            import json
+            d = json.load(open("examples/demo-snapshot.json", encoding="utf-8"))
+            assert d["schema_version"] == "1.0"
+            assert "storage" in d and "ram" in d and "comparison" in d
+            print("demo-snapshot.json valid")
+          '
+
+      - name: Smoke-test scan_mac.sh --help
+        run: bash scripts/scan_mac.sh --help
+
+  validate-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parse PowerShell 5.1 AST & verify read-only guardrails
+        shell: powershell
+        run: |
+          $path = Resolve-Path "scripts/scan_win.ps1"
+          $tokens = $null; $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors -and $errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          $text = Get-Content -LiteralPath $path -Raw
+          if ($text -match '\b(Add-Type|Remove-Item|Stop-Process|Clear-RecycleBin|Set-ItemProperty)\b') {
+            Write-Error "Forbidden mutating or Add-Type cmdlet detected in read-only scanner!"
+            exit 1
+          }
+          Write-Host "scan_win.ps1 AST & read-only guardrails OK"

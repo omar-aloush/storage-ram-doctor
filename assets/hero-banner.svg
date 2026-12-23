@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Storage and RAM Doctor — Safe disk and real RAM diagnostics for macOS and Windows">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#080d18"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0b1d2b"/>
+    </linearGradient>
+    <radialGradient id="g1" cx="18%" cy="15%" r="55%">
+      <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="85%" cy="85%" r="52%">
+      <stop offset="0%" stop-color="#0d9488" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#0d9488" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="logoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="52%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="70%" stop-color="#e0e7ff"/>
+      <stop offset="100%" stop-color="#99f6e4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="360" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="360" rx="24" fill="url(#g1)"/>
+  <rect width="1200" height="360" rx="24" fill="url(#g2)"/>
+  <rect x="1" y="1" width="1198" height="358" rx="23" fill="none" stroke="rgba(255,255,255,0.1)"/>
+
+  <!-- Subtle grid dots -->
+  <g fill="rgba(255,255,255,0.06)">
+    <circle cx="960" cy="60" r="2"/><circle cx="1000" cy="60" r="2"/><circle cx="1040" cy="60" r="2"/><circle cx="1080" cy="60" r="2"/><circle cx="1120" cy="60" r="2"/>
+    <circle cx="960" cy="100" r="2"/><circle cx="1000" cy="100" r="2"/><circle cx="1040" cy="100" r="2"/><circle cx="1080" cy="100" r="2"/><circle cx="1120" cy="100" r="2"/>
+    <circle cx="960" cy="140" r="2"/><circle cx="1000" cy="140" r="2"/><circle cx="1040" cy="140" r="2"/><circle cx="1080" cy="140" r="2"/><circle cx="1120" cy="140" r="2"/>
+  </g>
+
+  <!-- Logo mark -->
+  <g transform="translate(88, 108)">
+    <rect width="144" height="144" rx="36" fill="url(#logoBg)"/>
+    <path d="M72 28 L106 41 V68 C106 91 91 107.5 72 115 C53 107.5 38 91 38 68 V41 Z"
+          fill="rgba(255,255,255,0.15)" stroke="#fff" stroke-width="5.5" stroke-linejoin="round"/>
+    <path d="M51 72 H59.5 L66 57.5 L74.5 85 L81.5 66.5 L85 72 H93"
+          fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="56" y="92" width="32" height="6.5" rx="3.25" fill="#99f6e4"/>
+  </g>
+
+  <!-- Copy -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="272" y="88" width="248" height="30" rx="15" fill="rgba(45,212,191,0.14)" stroke="rgba(45,212,191,0.4)"/>
+    <text x="292" y="108" fill="#5eead4" font-size="13" font-weight="700" letter-spacing="0.8">MACOS + WINDOWS AGENT SKILL</text>
+
+    <text x="270" y="176" fill="url(#titleGrad)" font-size="58" font-weight="800" letter-spacing="-1.6">Storage &amp; RAM Doctor</text>
+    <text x="272" y="218" fill="#cbd5e1" font-size="22" font-weight="450">Find real disk bloat &amp; hidden RAM pressure — safely, with zero guesswork.</text>
+
+    <!-- Pills -->
+    <g font-size="14" font-weight="600">
+      <rect x="272" y="246" width="132" height="34" rx="17" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.14)"/>
+      <text x="338" y="268" fill="#e2e8f0" text-anchor="middle">Read-Only First</text>
+
+      <rect x="416" y="246" width="150" height="34" rx="17" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.14)"/>
+      <text x="491" y="268" fill="#e2e8f0" text-anchor="middle">Zero Dependencies</text>
+
+      <rect x="578" y="246" width="166" height="34" rx="17" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.14)"/>
+      <text x="661" y="268" fill="#e2e8f0" text-anchor="middle">10 Languages + RTL</text>
+
+      <rect x="756" y="246" width="174" height="34" rx="17" fill="rgba(79,70,229,0.28)" stroke="rgba(129,140,248,0.5)"/>
+      <text x="843" y="268" fill="#c7d2fe" text-anchor="middle">Before → After Receipt</text>
+    </g>
+  </g>
+</svg>

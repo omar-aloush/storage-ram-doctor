@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 380" width="1120" height="380" role="img" aria-label="Generic AI cleanup advice versus Storage and RAM Doctor">
+  <defs>
+    <linearGradient id="leftBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1f1218"/>
+      <stop offset="100%" stop-color="#16111c"/>
+    </linearGradient>
+    <linearGradient id="rightBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1f24"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1120" height="380" rx="22" fill="#080d18"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <!-- Left panel -->
+    <rect x="28" y="28" width="516" height="324" rx="18" fill="url(#leftBg)" stroke="rgba(251,113,133,0.35)" stroke-width="1.5"/>
+    <text x="58" y="72" fill="#fb7185" font-size="14" font-weight="700" letter-spacing="0.8">WITHOUT STORAGE &amp; RAM DOCTOR</text>
+    <text x="58" y="106" fill="#f8fafc" font-size="26" font-weight="800">Generic AI Cleanup Advice</text>
+
+    <g font-size="16" fill="#cbd5e1">
+      <text x="58" y="156">✕  Suggests risky "rm -rf" or deleting WinSxS</text>
+      <text x="58" y="196">✕  Tells you to run "sudo purge" / RAM boosters</text>
+      <text x="58" y="236">✕  Breaks OneDrive / iCloud cloud placeholders</text>
+      <text x="58" y="276">✕  Misses WSL2 VHDX bloat &amp; driver pool leaks</text>
+      <text x="58" y="316">✕  Zero measurements, zero before/after proof</text>
+    </g>
+
+    <!-- Right panel -->
+    <rect x="576" y="28" width="516" height="324" rx="18" fill="url(#rightBg)" stroke="rgba(45,212,191,0.42)" stroke-width="1.5"/>
+    <text x="606" y="72" fill="#2dd4bf" font-size="14" font-weight="700" letter-spacing="0.8">WITH STORAGE &amp; RAM DOCTOR</text>
+    <text x="606" y="106" fill="#f8fafc" font-size="26" font-weight="800">Verified, Safe Diagnostics</text>
+
+    <g font-size="16" fill="#e2e8f0">
+      <text x="606" y="156">✓  Read-only native scan (zero installs or popups)</text>
+      <text x="606" y="196">✓  Separates healthy cache from real swap pressure</text>
+      <text x="606" y="236">✓  Guards cloud files, DB volumes, SSH &amp; browser auth</text>
+      <text x="606" y="276">✓  Catches WSL2/Docker disks &amp; Windows driver leaks</text>
+      <text x="606" y="316">✓  Interactive HTML report + Before → After receipt</text>
+    </g>
+  </g>
+</svg>

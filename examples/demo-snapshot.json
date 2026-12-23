@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0",
+  "lang": "en",
+  "generated_at": "2026-12-23T01:25:59Z",
+  "scan_duration_ms": 28400,
+  "comparison": {
+    "previous_generated_at": "2026-12-23T00:23:44Z",
+    "disk_free_delta_bytes": 14291263488,
+    "swap_used_delta_bytes": -92274688,
+    "ram_available_delta_bytes": 419430400,
+    "previous_safe_bytes": 20127580160,
+    "current_safe_bytes": 2465624064,
+    "resolved_items": [
+      "npm download cache",
+      "CocoaPods cache",
+      "uv Python cache",
+      "pnpm content-addressable store",
+      "Homebrew download cache",
+      "pip download cache"
+    ],
+    "changed_items": [
+      { "id": "S2", "title": "npm download cache", "path": "~/.npm/_cacache", "before_bytes": 7419645952, "after_bytes": 0, "delta_bytes": -7419645952 },
+      { "id": "S6", "title": "CocoaPods cache", "path": "~/Library/Caches/CocoaPods", "before_bytes": 3758309376, "after_bytes": 0, "delta_bytes": -3758309376 },
+      { "id": "S5", "title": "uv Python cache", "path": "~/.cache/uv", "before_bytes": 3215990784, "after_bytes": 0, "delta_bytes": -3215990784 },
+      { "id": "S3", "title": "pnpm content-addressable store", "path": "~/Library/pnpm/store", "before_bytes": 1777602560, "after_bytes": 0, "delta_bytes": -1777602560 },
+      { "id": "S1", "title": "Homebrew download cache", "path": "~/Library/Caches/Homebrew", "before_bytes": 1072259072, "after_bytes": 0, "delta_bytes": -1072259072 },
+      { "id": "S4", "title": "pip download cache", "path": "~/Library/Caches/pip", "before_bytes": 329854976, "after_bytes": 0, "delta_bytes": -329854976 }
+    ]
+  },
+  "os": {
+    "platform": "macos",
+    "name": "macOS",
+    "version": "15.4",
+    "arch": "arm64",
+    "is_elevated": false,
+    "uptime_seconds": 245520
+  },
+  "verdict": {
+    "code": "MEMORY_PRESSURED",
+    "summary": "Memory pressure or swap usage is elevated; boot storage is healthy.",
+    "disk_status": "OK",
+    "ram_status": "WARN"
+  },
+  "storage": {
+    "volumes": [
+      {
+        "mount": "/",
+        "label": "Macintosh HD",
+        "fs": "APFS",
+        "is_boot": true,
+        "total_bytes": 494384795648,
+        "used_bytes": 353535250432,
+        "free_bytes": 140849545216,
+        "available_bytes": 151952862331,
+        "purgeable_bytes": 11103317115,
+        "free_pct": 28.5
+      }
+    ],
+    "snapshots": { "count": 2, "items": ["com.apple.TimeMachine.2026-12-22-180000.local", "com.apple.TimeMachine.2026-12-23-000000.local"] },
+    "findings": [
+      {
+        "id": "Y1", "category": "simulator_vm", "title": "iOS/macOS Simulator devices",
+        "path": "~/Library/Developer/CoreSimulator/Devices", "bytes": 19691192320, "size_basis": "allocated",
+        "tier": "REVIEW_REVERSIBLE", "reversible": false,
+        "impact_note": "Prefer deleting only unavailable simulators via xcrun simctl.",
+        "official_command": "xcrun simctl list devices unavailable", "execute_command": "xcrun simctl delete unavailable",
+        "requires_app_quit": ["Simulator"], "requires_elevation": false, "cloud_placeholder": false,
+        "confidence": "high", "persistence": "recurs_slowly", "note": ""
+      },
+      {
+        "id": "Y2", "category": "dev_build", "title": "Xcode DerivedData",
+        "path": "~/Library/Developer/Xcode/DerivedData", "bytes": 9747562496, "size_basis": "allocated",
+        "tier": "REVIEW_REVERSIBLE", "reversible": true,
+        "impact_note": "Safe to clear; projects perform a clean rebuild on next open.",
+        "official_command": null, "execute_command": "rm -rf ~/Library/Developer/Xcode/DerivedData/*",
+        "requires_app_quit": ["Xcode"], "requires_elevation": false, "cloud_placeholder": false,
+        "confidence": "high", "persistence": "recurs_slowly", "note": ""
+      },
+      {
+        "id": "H1", "category": "docker", "title": "Colima VM disk data",
+        "path": "~/.colima", "bytes": 7055867904, "size_basis": "allocated",
+        "tier": "HIGH_IMPACT", "reversible": false,
+        "impact_note": "Contains Linux VM disks & container state.",
+        "official_command": "docker system df", "execute_command": null,
+        "requires_app_quit": [], "requires_elevation": false, "cloud_placeholder": false,
+        "confidence": "high", "persistence": "persistent_config", "note": ""
+      },
+      {
+        "id": "H2", "category": "simulator_vm", "title": "Android Virtual Devices (emulators)",
+        "path": "~/.android/avd", "bytes": 6851395584, "size_basis": "allocated",
+        "tier": "HIGH_IMPACT", "reversible": false,
+        "impact_note": "Contains emulator OS images & app state.",
+        "official_command": null, "execute_command": null,
+        "requires_app_quit": [], "requires_elevation": false, "cloud_placeholder": false,
+        "confidence": "high", "persistence": "one_time", "note": ""
+      },
+      {
+        "id": "Y3", "category": "dev_build", "title": "Gradle caches",
+        "path": "~/.gradle/caches", "bytes": 3838836736, "size_basis": "allocated",
+        "tier": "REVIEW_REVERSIBLE", "reversible": true,
+        "impact_note": "Safe to rebuild, but re-downloading dependencies can take minutes.",
+        "official_command": null, "execute_command": null,
+        "requires_app_quit": [], "requires_elevation": false, "cloud_placeholder": false,
+        "confidence": "high", "persistence": "recurs_slowly", "note": ""
+      },
+      {
+        "id": "S1", "category": "browser_cache", "title": "Brave browser cache",
+        "path": "~/Library/Caches/BraveSoftware/Brave-Browser", "bytes": 2156232704, "size_basis": "allocated",
+        "tier": "SAFE_AUTO", "reversible": true,
+        "impact_note": "Cache only — keeps profiles, cookies, bookmarks, and extensions.",
+        "official_command": null, "execute_command": "rm -rf ~/Library/Caches/BraveSoftware/Brave-Browser/*",
+        "requires_app_quit": ["Brave Browser"], "requires_elevation": false, "cloud_placeholder": false,
+        "confidence": "high", "persistence": "recurs_slowly", "note": ""
+      },
+      {
+        "id": "Y4", "category": "dev_build", "title": "Playwright headless browsers",
+        "path": "~/Library/Caches/ms-playwright", "bytes": 1825570816, "size_basis": "allocated",
+        "tier": "REVIEW_REVERSIBLE", "reversible": true,
+        "impact_note": "Re-download anytime via npx playwright install.",
+        "official_command": null, "execute_command": null,
+        "requires_app_quit": [], "requires_elevation": false, "cloud_placeholder": false,
+        "confidence": "high", "persistence": "one_time", "note": ""
+      },
+      {
+        "id": "S2", "category": "logs_dumps", "title": "User application logs",
+        "path": "~/Library/Logs", "bytes": 309305344, "size_basis": "allocated",
+        "tier": "SAFE_AUTO", "reversible": true,
+        "impact_note": "Clear only logs older than 14 days.",
+        "official_command": "find ~/Library/Logs -type f -mtime +14 -print", "execute_command": null,
+        "requires_app_quit": [], "requires_elevation": false, "cloud_placeholder": false,
+        "confidence": "medium", "persistence": "recurs_slowly", "note": ""
+      },
+      {
+        "id": "N1", "category": "os_managed", "title": "macOS virtual memory (swap/sleepimage)",
+        "path": "/System/Volumes/VM", "bytes": 6442450944, "size_basis": "allocated",
+        "tier": "NEVER_TOUCH", "reversible": false,
+        "impact_note": "OS-managed volume. Never delete manually; reduces automatically after reboot or lower memory pressure.",
+        "official_command": null, "execute_command": null,
+        "requires_app_quit": [], "requires_elevation": false, "cloud_placeholder": false,
+        "confidence": "high", "persistence": "one_time", "note": ""
+      }
+    ],
+    "home_top_dirs": [],
+    "stale_project_deps": [],
+    "large_files": []
+  },
+  "ram": {
+    "total_bytes": 17179869184,
+    "available_bytes": 5583457484,
+    "used_bytes": 11596411700,
+    "active_or_in_use_bytes": 6442450944,
+    "wired_or_kernel_bytes": 3006477107,
+    "cached_or_standby_bytes": 4617089843,
+    "compressed_bytes": 3758096384,
+    "nonpaged_pool_bytes": null,
+    "committed_bytes": null,
+    "commit_limit_bytes": null,
+    "pages_per_sec": null,
+    "pageouts_total": 42100,
+    "swap_total_bytes": 6442450944,
+    "swap_used_bytes": 5374943232,
+    "pressure_level": "NORMAL",
+    "pressure_free_pct": 59,
+    "metric_basis": "phys_footprint",
+    "top_apps": [
+      { "name": "DataGrip", "process_count": 2, "memory_bytes": 1684570112, "cpu_pct": 0.4, "classification": "dev_tool", "note": "", "is_protected": false },
+      { "name": "VS Code / Editor", "process_count": 14, "memory_bytes": 1483735040, "cpu_pct": 2.1, "classification": "dev_tool", "note": "", "is_protected": false },
+      { "name": "Brave Browser", "process_count": 13, "memory_bytes": 1457520640, "cpu_pct": 3.8, "classification": "browser", "note": "", "is_protected": false },
+      { "name": "com.apple.Virtualization.VirtualMachine", "process_count": 1, "memory_bytes": 868220928, "cpu_pct": 0.9, "classification": "vm_container", "note": "", "is_protected": false },
+      { "name": "WindowServer", "process_count": 1, "memory_bytes": 612368384, "cpu_pct": 5.2, "classification": "os_critical", "note": "Core graphics compositor", "is_protected": true }
+    ],
+    "suspect_processes": [],
+    "startup_items": [
+      { "id": "ST1", "name": "com.docker.helper", "scope": "user_launch_agent", "path": "~/Library/LaunchAgents/com.docker.helper.plist", "is_protected": false, "running": true, "tier": "REVIEW_REVERSIBLE", "note": "" }
+    ],
+    "vm_configs": [
+      { "name": "Docker / Colima", "present": true, "memory_limit_bytes": null, "note": "Lower container VM memory cap from 8 GB to 4 GB to reduce swap pressure." }
+    ]
+  },
+  "leave_alone": [
+    { "name": "macOS Cached / Inactive Memory", "bytes": 4617089843, "why": "Healthy file cache kept in RAM to speed up apps; macOS drops it instantly under demand. Never run 'sudo purge' or RAM boosters." },
+    { "name": "macOS /System & Swap Volume", "bytes": 5374943232, "why": "OS-managed (SIP protected / automatic swap). Lowering real memory pressure shrinks swap automatically; never delete manually." }
+  ],
+  "warnings": [
+    { "code": "permission_denied", "scope": "~/Library/Mail", "message": "Skipped (macOS TCC / Full Disk Access not granted)." },
+    { "code": "permission_denied", "scope": "~/Library/Messages", "message": "Skipped (macOS TCC / Full Disk Access not granted)." },
+    { "code": "permission_denied", "scope": "~/Library/Safari", "message": "Skipped (macOS TCC / Full Disk Access not granted)." }
+  ]
+}
