@@ -55,7 +55,7 @@ npx skills add omar-aloush/storage-ram-doctor
 
 <img src="assets/demo.gif" alt="Storage & RAM Doctor live promo demo" width="880" />
 
-<sub>27-second 1080p demo with sound: <a href="assets/demo.mp4"><strong>assets/demo.mp4</strong></a></sub>
+<sub>15-second 1080p animated demo with sound: <a href="assets/demo.mp4"><strong>assets/demo.mp4</strong></a></sub>
 
 <br /><br />
 
