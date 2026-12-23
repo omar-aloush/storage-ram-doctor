@@ -54,14 +54,19 @@ jobs:
         run: |
           $path = Resolve-Path "scripts/scan_win.ps1"
           $tokens = $null; $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$errors) | Out-Null
+          $ast = [System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$errors)
           if ($errors -and $errors.Count -gt 0) {
             $errors | ForEach-Object { Write-Error $_.Message }
             exit 1
           }
-          $text = Get-Content -LiteralPath $path -Raw
-          if ($text -match '\b(Add-Type|Remove-Item|Stop-Process|Clear-RecycleBin|Set-ItemProperty)\b') {
-            Write-Error "Forbidden mutating or Add-Type cmdlet detected in read-only scanner!"
+          $forbidden = @('Add-Type','Remove-Item','Stop-Process','Clear-RecycleBin','Set-ItemProperty','Remove-ItemProperty','Clear-Content')
+          $hits = $ast.FindAll({
+            param($node)
+            $node -is [System.Management.Automation.Language.CommandAst] -and
+            ($forbidden -contains $node.GetCommandName())
+          }, $true)
+          if ($hits -and $hits.Count -gt 0) {
+            $hits | ForEach-Object { Write-Error ("Forbidden command invoked at line {0}: {1}" -f $_.Extent.StartLineNumber, $_.GetCommandName()) }
             exit 1
           }
-          Write-Host "scan_win.ps1 AST & read-only guardrails OK"
+          Write-Host "scan_win.ps1 AST & read-only guardrails OK (0 forbidden command invocations)"
